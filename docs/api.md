@@ -156,6 +156,10 @@ está em inglês ou falta.
    descrição, responsável e prazo só podem ser trocados, não removidos (conferido com curl, 2026-12-02).
 9. **Arquivar tarefa não renumera** as outras (ficam buracos, ex.: 1, 2). Mover renumera as
    colunas de origem e destino para 0..n-1, então o front ordena sempre por `position`.
+10. **PATCH de papel aceita `OWNER`** e deixa o projeto com dois donos (bug do backend). O
+    front só oferece ADMIN, MEMBER e VIEWER; trocar de dono seria pelo `/transfer`.
+11. **A listagem de colunas não traz as subtarefas**: para o indicador "2/5" do card, o front
+    chama `GET /api/v1/subtasks/task/{id}` para cada card (conferido com curl, 2026-12-02).
 
 ## Histórico (branch `ref/revision`, sem as correções)
 
