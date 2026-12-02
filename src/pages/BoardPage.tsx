@@ -7,7 +7,7 @@ import { boardsService } from "@/services/boardsService";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
 import type { Board as BoardType } from "@/types/board";
-import { canEdit, type ProjectDetails } from "@/types/project";
+import { canEdit, canEditTasks, type ProjectDetails, type ProjectMember } from "@/types/project";
 
 // Tela 7: quadro Kanban, com o seletor para trocar de quadro.
 export function BoardPage() {
@@ -15,6 +15,7 @@ export function BoardPage() {
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectDetails | null>(null);
   const [boards, setBoards] = useState<BoardType[]>([]);
+  const [members, setMembers] = useState<ProjectMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -27,6 +28,15 @@ export function BoardPage() {
       })
       .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
+  }, [projectId]);
+
+  // Membros só servem para escolher o responsável do card. Se falhar, o quadro continua
+  // funcionando e o campo mostra apenas "Sem responsável".
+  useEffect(() => {
+    projectsService
+      .listMember(projectId)
+      .then((data) => setMembers(data))
+      .catch(() => setMembers([]));
   }, [projectId]);
 
   if (loading) return <p className="text-muted-foreground">Carregando quadro...</p>;
@@ -76,7 +86,13 @@ export function BoardPage() {
 
       {boardExists ? (
         // key: ao trocar de quadro, o componente começa do zero (com "Carregando...").
-        <Board key={boardId} boardId={boardId} canEdit={canEdit(project.role)} />
+        <Board
+          key={boardId}
+          boardId={boardId}
+          canEdit={canEdit(project.role)}
+          canEditTasks={canEditTasks(project.role)}
+          members={members}
+        />
       ) : (
         <Alert>Este quadro não existe ou foi excluído.</Alert>
       )}
