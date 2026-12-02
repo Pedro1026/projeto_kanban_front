@@ -1,6 +1,15 @@
+export const ROLE_LABEL: Record<ProjectRole, string> = {
+  OWNER: "Dono",
+  ADMIN: "Administrador",
+  MEMBER: "Membro",
+  VIEWER: "Visualizador",
+};
+
+// Papéis que dá para dar a um membro. OWNER fica de fora: só existe um dono por projeto.
+export const ASSIGNABLE_ROLES: ProjectRole[] = ["ADMIN", "MEMBER", "VIEWER"];
+
 export type ProjectRole = "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
 
-// Projeto como vem de GET /api/v1/projects
 export type Project = {
   id: string;
   name: string;
@@ -8,14 +17,12 @@ export type Project = {
   createdAt: string;
 };
 
-// Projeto arquivado, como vem de GET /api/v1/projects/archived
 export type ArchivedProject = {
   id: string;
   name: string;
   archivedAt: string;
 };
 
-// Detalhe de um projeto (GET /api/v1/projects/{id}), com o papel do usuário logado.
 export type ProjectDetails = {
   id: string;
   name: string;
@@ -25,22 +32,18 @@ export type ProjectDetails = {
   archivedAt: string | null;
 };
 
-
 export type ProjectMember = {
   userId: string;
   username: string;
   email: string;
   role: ProjectRole;
-  joinedAt: string; 
-}
+  joinedAt: string;
+};
 
-// Só OWNER e ADMIN podem editar o projeto, os quadros e as colunas.
 export function canEdit(role: ProjectRole): boolean {
   return role === "OWNER" || role === "ADMIN";
 }
 
-
-// Cards: qualquer membro trabalha neles; VIEWER só visualiza.
 export function canEditTasks(role: ProjectRole): boolean {
   return role !== "VIEWER";
 }

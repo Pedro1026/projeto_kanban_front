@@ -60,4 +60,17 @@ export const httpProjectsService: ProjectsService = {
 
     return response.data;
   },
+
+  async addMember(projectId, userId, role) {
+    await api.post(`/api/v1/projects/${projectId}/members`, { userId, role });
+  },
+
+  async changeMemberRole(projectId, userId, role) {
+    await api.patch(`/api/v1/projects/${projectId}/members/${userId}`, { role });
+  },
+
+  async removeMember(projectId, userId) {
+    // A API recusa remover o dono (422).
+    await api.delete(`/api/v1/projects/${projectId}/members/${userId}`);
+  },
 };
