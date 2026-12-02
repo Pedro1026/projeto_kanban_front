@@ -14,3 +14,19 @@ export type Task = {
   dueDate: string | null;
   isArchived: boolean;
 };
+
+// Campos que o formulário do card edita. dueDate aqui é só a data ("2026-12-10");
+// o service http converte para o formato da API.
+export type TaskInput = {
+  title: string;
+  description: string | null;
+  priority: Priority;
+  assigneeId: string | null;
+  dueDate: string | null;
+};
+
+export const PRIORITY_LABEL: Record<Priority, string> = {
+  LOW: "Baixa",
+  MEDIUM: "Média",
+  HIGH: "Alta",
+};

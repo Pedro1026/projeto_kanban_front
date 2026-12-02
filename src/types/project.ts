@@ -39,3 +39,8 @@ export function canEdit(role: ProjectRole): boolean {
   return role === "OWNER" || role === "ADMIN";
 }
 
+
+// Cards: qualquer membro trabalha neles; VIEWER só visualiza.
+export function canEditTasks(role: ProjectRole): boolean {
+  return role !== "VIEWER";
+}

@@ -5,4 +5,5 @@ export const dataSource = {
   projects: "http",
   boards: "http",
   taskGroups: "http",
+  tasks: "http",
 };

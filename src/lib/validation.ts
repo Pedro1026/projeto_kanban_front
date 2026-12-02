@@ -58,3 +58,21 @@ export function validateColumnName(value: string): string | undefined {
   if (v.length < 3 || v.length > 30) return 'O nome deve ter de 3 a 30 caracteres.';
   return undefined;
 }
+
+export function validateTaskTitle(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return 'Informe o título do card.';
+  if (v.length < 3 || v.length > 100) return 'O título deve ter de 3 a 100 caracteres.';
+  return undefined;
+}
+
+export function validateTaskDescription(value: string): string | undefined {
+  if (value.trim().length > 500) return 'A descrição deve ter no máximo 500 caracteres.';
+  return undefined;
+}
+
+/** Prazo no formato "2026-12-10". Ao criar, não aceita data passada. */
+export function validateDueDate(value: string, today: string, isNew: boolean): string | undefined {
+  if (value && isNew && value < today) return 'O prazo não pode ser anterior a hoje.';
+  return undefined;
+}

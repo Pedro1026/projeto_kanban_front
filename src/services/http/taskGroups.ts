@@ -6,8 +6,10 @@ export const httpTaskGroupsService: TaskGroupsService = {
   async listByBoard(boardId) {
     // Vem com as tarefas de cada coluna, sem as arquivadas.
     const response = await api.get<TaskGroup[]>(`/api/v1/task_group/board/${boardId}`);
-    // Ordenamos aqui para não depender da ordem que a API devolve.
-    return [...response.data].sort((a, b) => a.position - b.position);
+    // Ordenamos colunas e cards aqui para não depender da ordem que a API devolve.
+    return [...response.data]
+      .sort((a, b) => a.position - b.position)
+      .map((g) => ({ ...g, tasks: [...g.tasks].sort((a, b) => a.position - b.position) }));
   },
 
   async create(boardId, name, position) {
