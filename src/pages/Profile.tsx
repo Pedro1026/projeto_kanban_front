@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { CircleUserRound } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,19 +16,24 @@ import { getErrorMessage, isAppError } from "@/types/appError";
 export function Profile() {
   const { user, updateUser } = useAuth();
 
-  // Formulário de dados
   const [username, setUsername] = useState(user?.username ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
-  const [dataErrors, setDataErrors] = useState<{ username?: string; email?: string }>({});
+  const [dataErrors, setDataErrors] = useState<{
+    username?: string;
+    email?: string;
+  }>({});
   const [dataMessage, setDataMessage] = useState("");
   const [dataError, setDataError] = useState("");
   const [savingData, setSavingData] = useState(false);
 
-  // Formulário de senha
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordErrors, setPasswordErrors] = useState<{ old?: string; new?: string; confirm?: string }>({});
+  const [passwordErrors, setPasswordErrors] = useState<{
+    old?: string;
+    new?: string;
+    confirm?: string;
+  }>({});
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
@@ -39,18 +44,27 @@ export function Profile() {
     setDataMessage("");
     setDataError("");
 
-    const errors = { username: validateUsername(username), email: validateEmail(email) };
+    const errors = {
+      username: validateUsername(username),
+      email: validateEmail(email),
+    };
     setDataErrors(errors);
     if (errors.username || errors.email) return;
 
     setSavingData(true);
     try {
-      const updated = await usersService.update(user.id, username.trim(), email.trim());
+      const updated = await usersService.update(
+        user.id,
+        username.trim(),
+        email.trim(),
+      );
       updateUser(updated);
       setDataMessage("Dados atualizados.");
     } catch (err) {
       if (isAppError(err) && err.status === 409) {
-        setDataError("Esse nome de usuário ou e-mail já é usado por outra conta.");
+        setDataError(
+          "Esse nome de usuário ou e-mail já é usado por outra conta.",
+        );
       } else {
         setDataError(getErrorMessage(err));
       }
@@ -80,7 +94,6 @@ export function Profile() {
       setConfirmPassword("");
       setPasswordMessage("Senha atualizada.");
     } catch (err) {
-      // A API responde "Senha atual incorreta" quando a senha antiga está errada.
       setPasswordError(getErrorMessage(err));
     }
     setSavingPassword(false);
@@ -92,14 +105,23 @@ export function Profile() {
 
       <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 md:flex-row">
         <div className="flex flex-col items-center gap-2 md:w-40">
-          <CircleUserRound className="size-24 text-muted-foreground" strokeWidth={1.2} />
+          <Avatar name={user?.username ?? ""} size="lg" />
           {/* A API não tem foto de perfil, por isso o botão fica desabilitado. */}
-          <Button variant="outline" className="h-8 px-3" disabled title="A API não tem foto de perfil">
+          <Button
+            variant="outline"
+            className="h-8 px-3"
+            disabled
+            title="A API não tem foto de perfil"
+          >
             Alterar foto
           </Button>
         </div>
 
-        <form onSubmit={handleSaveData} noValidate className="flex flex-1 flex-col gap-4">
+        <form
+          onSubmit={handleSaveData}
+          noValidate
+          className="flex flex-1 flex-col gap-4"
+        >
           {dataMessage && <Alert variant="info">{dataMessage}</Alert>}
           {dataError && <Alert>{dataError}</Alert>}
           <Input
@@ -123,7 +145,11 @@ export function Profile() {
         </form>
       </div>
 
-      <form onSubmit={handleChangePassword} noValidate className="flex flex-col gap-4 rounded-xl border bg-card p-6">
+      <form
+        onSubmit={handleChangePassword}
+        noValidate
+        className="flex flex-col gap-4 rounded-xl border bg-card p-6"
+      >
         <h2 className="text-lg font-semibold">Alterar senha</h2>
         {passwordMessage && <Alert variant="info">{passwordMessage}</Alert>}
         {passwordError && <Alert>{passwordError}</Alert>}

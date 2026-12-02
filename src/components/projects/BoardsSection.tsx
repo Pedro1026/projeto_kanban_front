@@ -3,6 +3,8 @@ import { Plus } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { NameFormModal } from "@/components/ui/NameFormModal";
+import { NewItemCard } from "@/components/ui/NewItemCard";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { validateBoardName } from "@/lib/validation";
 import { boardsService } from "@/services/boardsService";
 import { getErrorMessage } from "@/types/appError";
@@ -87,26 +89,32 @@ export function BoardsSection({ projectId, canEdit }: BoardsSectionProps) {
       {success && <Alert variant="info">{success}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      {loading && <p className="text-muted-foreground">Carregando quadros...</p>}
-
-      {!loading && boards.length === 0 && !error && (
-        <p className="text-muted-foreground">
-          Nenhum quadro ainda.{canEdit && " Clique em “Novo Quadro” para criar o primeiro."}
-        </p>
+      {loading && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Carregando quadros">
+          <Skeleton className="h-[74px]" />
+          <Skeleton className="h-[74px]" />
+        </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {boards.map((board) => (
-          <BoardCard
-            key={board.id}
-            board={board}
-            projectId={projectId}
-            canEdit={canEdit}
-            onDuplicate={() => setDuplicating(board)}
-            onDelete={() => handleDelete(board)}
-          />
-        ))}
-      </div>
+      {!loading && boards.length === 0 && !error && !canEdit && (
+        <p className="text-muted-foreground">Nenhum quadro ainda.</p>
+      )}
+
+      {!loading && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {boards.map((board) => (
+            <BoardCard
+              key={board.id}
+              board={board}
+              projectId={projectId}
+              canEdit={canEdit}
+              onDuplicate={() => setDuplicating(board)}
+              onDelete={() => handleDelete(board)}
+            />
+          ))}
+          {canEdit && <NewItemCard label="Novo Quadro" onClick={() => setShowCreate(true)} className="min-h-[74px]" />}
+        </div>
+      )}
 
       {showCreate && (
         <NameFormModal

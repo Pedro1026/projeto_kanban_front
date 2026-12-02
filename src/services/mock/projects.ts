@@ -16,6 +16,21 @@ function saveProjects(projects: MockProject[]) {
   localStorage.setItem(KEY, JSON.stringify(projects));
 }
 
+// Membros falsos, por projeto. Sem nada salvo, o projeto tem só o usuário logado, como dono.
+const membersKey = (projectId: string) => `ifp:mock:members:${projectId}`;
+
+function getMembers(projectId: string): ProjectMember[] {
+  const saved = localStorage.getItem(membersKey(projectId));
+  if (saved) return JSON.parse(saved);
+  const user = getSessionUser();
+  if (!user) return [];
+  return [{ userId: user.id, username: user.username, email: user.email, role: "OWNER", joinedAt: new Date().toISOString() }];
+}
+
+function saveMembers(projectId: string, members: ProjectMember[]) {
+  localStorage.setItem(membersKey(projectId), JSON.stringify(members));
+}
+
 export const mockProjectsService: ProjectsService = {
   async list() {
     await delay();
@@ -71,18 +86,32 @@ export const mockProjectsService: ProjectsService = {
     saveProjects(getProjects().filter((p) => p.id !== id));
   },
 
-async listMember(): Promise<ProjectMember[]> {
-  await delay();
-  const user = getSessionUser();
+  async listMember(projectId) {
+    await delay();
+    return getMembers(projectId);
+  },
 
-  if (!user) return [];
+  async addMember(projectId, userId, role) {
+    await delay();
+    const members = getMembers(projectId);
+    if (members.some((m) => m.userId === userId)) throw { status: 409, message: "Já é membro do projeto" };
+    // O mock não tem os dados do outro usuário; mostra só o começo do id.
+    const member: ProjectMember = { userId, username: userId.slice(0, 8), email: "", role, joinedAt: new Date().toISOString() };
+    saveMembers(projectId, [...members, member]);
+  },
 
-  return [{
-    userId: user.id,
-    username: user.username,
-    email: user.email,
-    role: "OWNER",
-    joinedAt: new Date().toISOString(),
-  }];
-},
+  async changeMemberRole(projectId, userId, role) {
+    await delay();
+    saveMembers(projectId, getMembers(projectId).map((m) => (m.userId === userId ? { ...m, role } : m)));
+  },
+
+  async removeMember(projectId, userId) {
+    await delay();
+    const members = getMembers(projectId);
+    // Igual à API: o dono não pode ser removido.
+    if (members.find((m) => m.userId === userId)?.role === "OWNER") {
+      throw { status: 422, message: "O dono não pode ser removido" };
+    }
+    saveMembers(projectId, members.filter((m) => m.userId !== userId));
+  },
 };

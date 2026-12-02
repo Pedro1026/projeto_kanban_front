@@ -130,4 +130,9 @@
   html {
     @apply font-sans;
     }
+  /* Anel de foco igual em tudo que não define o seu (links, botões de ícone, itens de menu).
+     Só aparece navegando pelo teclado (:focus-visible), não no clique. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+    }
 }

@@ -3,11 +3,13 @@ import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Board } from "@/components/kanban/Board";
 import { Alert } from "@/components/ui/Alert";
+import { Select } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { boardsService } from "@/services/boardsService";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
 import type { Board as BoardType } from "@/types/board";
-import { canEdit, type ProjectDetails } from "@/types/project";
+import { canEdit, canEditTasks, type ProjectDetails, type ProjectMember } from "@/types/project";
 
 // Tela 7: quadro Kanban, com o seletor para trocar de quadro.
 export function BoardPage() {
@@ -15,6 +17,7 @@ export function BoardPage() {
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectDetails | null>(null);
   const [boards, setBoards] = useState<BoardType[]>([]);
+  const [members, setMembers] = useState<ProjectMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -29,7 +32,16 @@ export function BoardPage() {
       .finally(() => setLoading(false));
   }, [projectId]);
 
-  if (loading) return <p className="text-muted-foreground">Carregando quadro...</p>;
+  // Membros só servem para escolher o responsável do card. Se falhar, o quadro continua
+  // funcionando e o campo mostra apenas "Sem responsável".
+  useEffect(() => {
+    projectsService
+      .listMember(projectId)
+      .then((data) => setMembers(data))
+      .catch(() => setMembers([]));
+  }, [projectId]);
+
+  if (loading) return <Skeleton className="h-10 w-80 max-w-full" />;
 
   if (error || !project) {
     return (
@@ -44,41 +56,51 @@ export function BoardPage() {
 
   const boardExists = boards.some((b) => b.id === boardId);
 
+  // Título + seletor de quadro. Vai para dentro do Board, que põe o "Nova Coluna" na mesma linha.
+  const header = (
+    <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <Link to={`/projetos/${projectId}?aba=quadros`} aria-label="Voltar para o projeto" className="rounded p-1 hover:bg-muted">
+        <ArrowLeft className="size-5" />
+      </Link>
+      <h1 className="truncate text-2xl font-bold">{project.name}</h1>
+
+      <label className="sr-only" htmlFor="board-select">
+        Quadro
+      </label>
+      <Select
+        compact
+        id="board-select"
+        value={boardId}
+        onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
+      >
+        {!boardExists && <option value={boardId}>Quadro não encontrado</option>}
+        {boards.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+
   return (
     <section className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to={`/projetos/${projectId}?aba=quadros`}
-          aria-label="Voltar para o projeto"
-          className="rounded p-1 hover:bg-muted"
-        >
-          <ArrowLeft className="size-5" />
-        </Link>
-        <h1 className="truncate text-2xl font-bold">{project.name}</h1>
-
-        <label className="sr-only" htmlFor="board-select">
-          Quadro
-        </label>
-        <select
-          id="board-select"
-          value={boardId}
-          onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
-          className="h-9 rounded-lg border bg-card px-3 text-sm"
-        >
-          {!boardExists && <option value={boardId}>Quadro não encontrado</option>}
-          {boards.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-      </div>
 
       {boardExists ? (
         // key: ao trocar de quadro, o componente começa do zero (com "Carregando...").
-        <Board key={boardId} boardId={boardId} canEdit={canEdit(project.role)} />
+        <Board
+          key={boardId}
+          boardId={boardId}
+          canEdit={canEdit(project.role)}
+          canEditTasks={canEditTasks(project.role)}
+          members={members}
+          header={header}
+        />
       ) : (
-        <Alert>Este quadro não existe ou foi excluído.</Alert>
+        <>
+          {header}
+          <Alert>Este quadro não existe ou foi excluído.</Alert>
+        </>
       )}
     </section>
   );

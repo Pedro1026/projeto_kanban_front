@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'sprint*']), // sprint*: material de apoio do professor, não é código do app
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

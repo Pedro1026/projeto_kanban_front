@@ -2,20 +2,16 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { BoardsSection } from "@/components/projects/BoardsSection";
+import { MembersSection } from "@/components/projects/MembersSection";
 import { ProjectSettings } from "@/components/projects/ProjectSettings";
 import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
-import { canEdit, type ProjectDetails as Details, type ProjectRole,type ProjectMember } from "@/types/project";
-
-const roleLabel: Record<ProjectRole, string> = {
-  OWNER: "Dono",
-  ADMIN: "Administrador",
-  MEMBER: "Membro",
-  VIEWER: "Visualizador",
-};
+import { canEdit, ROLE_LABEL, type ProjectDetails as Details } from "@/types/project";
 
 // Abas da tela. A aba aberta fica na URL (?aba=quadros), assim dá para compartilhar o link.
 const tabs = [
@@ -34,10 +30,6 @@ export function ProjectDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [members, setMembers]=useState<ProjectMember[]>([]);
-  const [membersLoading, setMembersLoading]=useState(false);
-  const [membersError, setMembersError]=useState("");
-
   useEffect(() => {
     projectsService
       .getById(projectId)
@@ -46,37 +38,15 @@ export function ProjectDetails() {
       .finally(() => setLoading(false));
   }, [projectId]);
 
-
-  useEffect(()=>{
-    if(tab !== "membros")return;
-
-    let ignore = false;
-    setMembersLoading(true)
-    setMembersError("")
-
-
-    projectsService
-      .listMember(projectId)
-      
-      .then((data)=>{
-        if (!ignore)setMembers(data)
-      })
-      
-      .catch((err)=> {
-        if(!ignore)setMembersError(getErrorMessage(err));
-      })
-
-      .finally(() => {
-        if (!ignore) setMembersLoading(false);
-      });
-
-      return () =>{
-        ignore = true;
-      };
-  },[projectId,tab])
-
-
-  if (loading) return <p className="text-muted-foreground">Carregando projeto...</p>;
+  if (loading) {
+    return (
+      <section className="flex flex-col gap-6" aria-label="Carregando projeto">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-6 w-96 max-w-full" />
+        <Skeleton className="h-24" />
+      </section>
+    );
+  }
 
   if (error || !project) {
     return (
@@ -88,7 +58,6 @@ export function ProjectDetails() {
       </section>
     );
   }
-
 
   const editable = canEdit(project.role);
   // Configurações só aparece para quem pode editar (OWNER e ADMIN).
@@ -103,7 +72,9 @@ export function ProjectDetails() {
         <h1 className="truncate text-2xl font-bold">{project.name}</h1>
       </div>
 
-      <nav className="flex gap-6 overflow-x-auto border-b" aria-label="Abas do projeto">
+      {/* overflow-y-hidden: só overflow-x-auto ligava também a rolagem vertical (aparecia uma barra "⇕"
+          por causa do -mb-px das abas, que passa 1px da borda). */}
+      <nav className="flex gap-6 overflow-x-auto overflow-y-hidden border-b" aria-label="Abas do projeto">
         {visibleTabs.map((t) => (
           <button
             key={t.id}
@@ -130,16 +101,12 @@ export function ProjectDetails() {
             <div>
               <dt className="text-sm text-muted-foreground">Status</dt>
               <dd>
-                {project.archivedAt ? (
-                  <span className="rounded bg-slate-200 px-2 py-0.5 text-sm font-medium">Arquivado</span>
-                ) : (
-                  <span className="rounded bg-green-100 px-2 py-0.5 text-sm font-medium text-green-700">Ativo</span>
-                )}
+                {project.archivedAt ? <Badge tone="slate">Arquivado</Badge> : <Badge tone="green">Ativo</Badge>}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">Seu papel</dt>
-              <dd className="font-medium">{roleLabel[project.role]}</dd>
+              <dd className="font-medium">{ROLE_LABEL[project.role]}</dd>
             </div>
           </dl>
           <BoardsSection projectId={project.id} canEdit={editable} />
@@ -148,42 +115,7 @@ export function ProjectDetails() {
 
       {tab === "quadros" && <BoardsSection projectId={project.id} canEdit={editable} />}
 
-     {tab === "membros" && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Membros do projeto</h2>
-
-          {membersLoading && (
-            <p className="text-muted-foreground">Carregando membros...</p>
-          )}
-
-          {membersError && <Alert>{membersError}</Alert>}
-
-          {!membersLoading && !membersError && members.length === 0 && (
-            <p className="text-muted-foreground">Nenhum membro encontrado.</p>
-          )}
-
-          {!membersLoading && members.length > 0 && (
-            <ul className="divide-y rounded-xl border bg-card">
-              {members.map((member) => (
-                <li
-                  key={member.userId}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                >
-                  <div>
-                    <p className="font-medium">{member.username}</p>
-                    <p className="text-sm text-muted-foreground">{member.email}</p>
-                  </div>
-
-                  <div className="text-sm">
-                    {roleLabel[member.role]}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
+      {tab === "membros" && <MembersSection projectId={project.id} canEdit={editable} />}
 
       {tab === "configuracoes" && editable && (
         <ProjectSettings project={project} onRenamed={(name) => setProject({ ...project, name })} />

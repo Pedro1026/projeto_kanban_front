@@ -1,5 +1,7 @@
 import { Copy, Trash2 } from "lucide-react";
 import { Link } from "react-router";
+import { ActionsMenu } from "@/components/ui/ActionsMenu";
+import { projectColor } from "@/lib/colors";
 import type { Board } from "@/types/board";
 
 type BoardCardProps = {
@@ -10,38 +12,35 @@ type BoardCardProps = {
   onDelete: () => void;
 };
 
+// Cor que a API dá a todo quadro novo. Como o front ainda não deixa escolher a cor,
+// tratamos ela como "sem cor" e usamos a cor fixa pelo id, como nos projetos.
+const DEFAULT_API_COLOR = "#ebecf0";
+
 export function BoardCard({ board, projectId, canEdit, onDuplicate, onDelete }: BoardCardProps) {
+  const hasOwnColor = Boolean(board.colorHex) && board.colorHex.toLowerCase() !== DEFAULT_API_COLOR;
+
   return (
-    <div className="flex items-center gap-3 rounded-xl border bg-card p-4">
-      {/* Cor que vem da API (colorHex). */}
-      <span className="size-9 shrink-0 rounded-lg border" style={{ backgroundColor: board.colorHex }} />
+    <div className="group relative flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md motion-reduce:transform-none">
+      <span
+        aria-hidden="true"
+        className={`size-10 shrink-0 rounded-lg ${hasOwnColor ? "" : projectColor(board.id)}`}
+        style={hasOwnColor ? { backgroundColor: board.colorHex } : undefined}
+      />
       <Link
         to={`/projetos/${projectId}/quadros/${board.id}`}
-        className="min-w-0 flex-1 truncate font-medium hover:text-primary hover:underline"
+        className="min-w-0 flex-1 truncate font-medium outline-none after:absolute after:inset-0 after:rounded-xl group-hover:text-primary focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
       >
         {board.name}
       </Link>
       {canEdit && (
-        <div className="flex gap-1">
-          <button
-            type="button"
-            title="Duplicar"
-            aria-label={`Duplicar quadro ${board.name}`}
-            onClick={onDuplicate}
-            className="rounded p-1.5 text-muted-foreground hover:bg-muted"
-          >
-            <Copy className="size-4" />
-          </button>
-          <button
-            type="button"
-            title="Excluir"
-            aria-label={`Excluir quadro ${board.name}`}
-            onClick={onDelete}
-            className="rounded p-1.5 text-destructive hover:bg-muted"
-          >
-            <Trash2 className="size-4" />
-          </button>
-        </div>
+        <ActionsMenu
+          label={`Ações do quadro ${board.name}`}
+          className="relative z-10"
+          actions={[
+            { label: "Duplicar", icon: <Copy />, onSelect: onDuplicate },
+            { label: "Excluir", icon: <Trash2 />, onSelect: onDelete, danger: true },
+          ]}
+        />
       )}
     </div>
   );

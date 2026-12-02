@@ -26,3 +26,6 @@ dist-ssr
 # Arquivos do Claude Code (uso local, não vão para o repositório)
 CLAUDE.md
 .claude/
+
+# Material de apoio das sprints (zip do professor), não vai para o repositório
+sprint*/

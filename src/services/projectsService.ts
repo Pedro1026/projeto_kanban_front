@@ -2,6 +2,7 @@ import type { ArchivedProject,
   Project, 
   ProjectDetails,
   ProjectMember,
+  ProjectRole,
  } from "@/types/project";
 import { dataSource } from "./config";
 import { httpProjectsService } from "./http/projects";
@@ -17,7 +18,10 @@ export type ProjectsService = {
   archive(id: string): Promise<void>;
   restore(id: string): Promise<void>;
   remove(id: string): Promise<void>;
-  listMember(projectId: string):Promise<ProjectMember[]>;
+  listMember(projectId: string): Promise<ProjectMember[]>;
+  addMember(projectId: string, userId: string, role: ProjectRole): Promise<void>;
+  changeMemberRole(projectId: string, userId: string, role: ProjectRole): Promise<void>;
+  removeMember(projectId: string, userId: string): Promise<void>;
 };
 
 export const projectsService: ProjectsService =

@@ -8,7 +8,6 @@ import { AuthContext } from "./authContextValue";
 type AuthProviderProps = { children: ReactNode };
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // Começa com o usuário salvo no localStorage (se tiver), para o F5 não deslogar.
   const [user, setUser] = useState<User | null>(getSessionUser());
 
   function saveUser(newUser: User | null) {
@@ -16,9 +15,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(newUser);
   }
 
-  // Ao abrir o app, confere se o usuário salvo ainda existe no banco.
-  // Se o banco foi trocado ou recriado, o id salvo não vale mais e tudo daria erro,
-  // então deslogamos.
   useEffect(() => {
     const saved = getSessionUser();
     if (!saved) return;
@@ -46,7 +42,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   async function register(input: RegisterInput) {
     try {
-      const created = await usersService.register(input.username, input.email, input.password);
+      const created = await usersService.register(
+        input.username,
+        input.email,
+        input.password,
+      );
       saveUser(created);
     } catch (error) {
       if (isAppError(error) && error.status === 409) {
@@ -61,7 +61,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, updateUser: saveUser, logout }}>
+    <AuthContext.Provider
+      value={{ user, login, register, updateUser: saveUser, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

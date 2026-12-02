@@ -5,6 +5,8 @@ import { NameFormModal } from "@/components/ui/NameFormModal";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/Input";
+import { NewItemCard } from "@/components/ui/NewItemCard";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { validateProjectName } from "@/lib/validation";
 import { projectsService } from "@/services/projectsService";
@@ -112,28 +114,38 @@ export function Dashboard() {
 
       <h2 className="text-lg font-semibold">Meus Projetos</h2>
 
-      {loading && <p className="text-muted-foreground">Carregando projetos...</p>}
+      {loading && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Carregando projetos">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+      )}
 
       {!loading && projects.length === 0 && !error && (
-        <p className="text-muted-foreground">Você ainda não tem projetos. Clique em “Novo Projeto”.</p>
+        <p className="text-muted-foreground">Você ainda não tem projetos. Crie o primeiro abaixo.</p>
       )}
 
       {!loading && projects.length > 0 && filtered.length === 0 && (
         <p className="text-muted-foreground">Nenhum projeto encontrado.</p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            isOwner={project.ownerId === user?.id}
-            onRename={() => setRenaming(project)}
-            onArchive={() => handleArchive(project)}
-            onDelete={() => handleDelete(project)}
-          />
-        ))}
-      </div>
+      {!loading && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isOwner={project.ownerId === user?.id}
+              onRename={() => setRenaming(project)}
+              onArchive={() => handleArchive(project)}
+              onDelete={() => handleDelete(project)}
+            />
+          ))}
+          {/* Sem busca ativa, a grade termina com o atalho para criar. */}
+          {!search && <NewItemCard label="Novo Projeto" onClick={() => setShowCreate(true)} className="min-h-28" />}
+        </div>
+      )}
 
       {showCreate && (
         <NameFormModal
