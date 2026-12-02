@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Checklist } from "./Checklist";
 import { toDateInput, todayISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { compactErrors, validateDueDate, validateTaskDescription, validateTaskTitle } from "@/lib/validation";
@@ -21,6 +22,7 @@ type TaskModalProps = {
   onSave: (input: TaskInput) => Promise<void>;
   onArchive: () => Promise<void>;
   onMove: (columnId: string) => void;
+  onChecklistChange: () => void;
   onClose: () => void;
 };
 
@@ -31,7 +33,7 @@ const fieldClass =
 const priorities = Object.keys(PRIORITY_LABEL) as Priority[];
 
 // Um só formulário para criar, editar e visualizar o card.
-export function TaskModal({ task, columnName, columns, members, readOnly, onSave, onArchive, onMove, onClose }: TaskModalProps) {
+export function TaskModal({ task, columnName, columns, members, readOnly, onSave, onArchive, onMove, onChecklistChange, onClose }: TaskModalProps) {
   const isNew = task === null;
   const [title, setTitle] = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
@@ -167,6 +169,9 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
             )}
           </Field>
         </div>
+
+        {/* O checklist precisa do id do card, então só aparece depois de criado. */}
+        {!isNew && <Checklist taskId={task.id} readOnly={readOnly} onChange={onChecklistChange} />}
 
         {!isNew && !readOnly && (
           <>

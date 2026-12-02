@@ -2,6 +2,7 @@ import { useState, type DragEvent } from "react";
 import { Archive, ChevronLeft, ChevronRight, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProjectMember } from "@/types/project";
+import type { ChecklistProgress } from "@/types/subtask";
 import type { Task } from "@/types/task";
 import type { TaskGroup } from "@/types/taskGroup";
 import { TaskCard } from "./TaskCard";
@@ -11,6 +12,7 @@ type ColumnProps = {
   canEdit: boolean;
   canEditTasks: boolean;
   members: ProjectMember[];
+  progress: Record<string, ChecklistProgress>;
   isFirst: boolean;
   isLast: boolean;
   onRename: () => void;
@@ -28,6 +30,7 @@ export function Column({
   canEdit,
   canEditTasks,
   members,
+  progress,
   isFirst,
   isLast,
   onRename,
@@ -132,6 +135,7 @@ export function Column({
             task={task}
             index={index}
             assigneeName={nameOf(task.assigneeId)}
+            progress={progress[task.id]}
             draggable={canEditTasks}
             onOpen={() => onOpenTask(task)}
           />

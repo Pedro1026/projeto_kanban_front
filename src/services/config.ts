@@ -6,4 +6,5 @@ export const dataSource = {
   boards: "http",
   taskGroups: "http",
   tasks: "http",
+  subtasks: "http",
 };

@@ -105,6 +105,7 @@ export function Board({ boardId, canEdit, canEditTasks, members }: BoardProps) {
               canEdit={canEdit}
               canEditTasks={canEditTasks}
               members={members}
+              progress={board.progress}
               isFirst={index === 0}
               isLast={index === columns.length - 1}
               onRename={() => setRenaming(column)}
@@ -154,6 +155,7 @@ export function Board({ boardId, canEdit, canEditTasks, members }: BoardProps) {
           }
           onArchive={() => (taskModal.mode === "edit" ? board.archiveTask(taskModal.task.id) : Promise.resolve())}
           onMove={(columnId) => taskModal.mode === "edit" && board.moveTask(taskModal.task.id, columnId)}
+          onChecklistChange={() => taskModal.mode === "edit" && board.refreshProgress(taskModal.task.id)}
           onClose={() => setTaskModal(null)}
         />
       )}

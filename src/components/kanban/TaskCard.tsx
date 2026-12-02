@@ -1,7 +1,8 @@
 import { useState, type DragEvent, type KeyboardEvent } from "react";
-import { CalendarDays, UserRound } from "lucide-react";
+import { CalendarDays, ListChecks, UserRound } from "lucide-react";
 import { formatDate, todayISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
+import type { ChecklistProgress } from "@/types/subtask";
 import { PRIORITY_LABEL, type Priority, type Task } from "@/types/task";
 
 // Cor de cada prioridade (Alta = vermelho, Média = amarelo, Baixa = verde).
@@ -15,11 +16,12 @@ type TaskCardProps = {
   task: Task;
   index: number; // lugar do card na coluna; a coluna usa no "soltar"
   assigneeName?: string;
+  progress?: ChecklistProgress;
   draggable: boolean;
   onOpen: () => void;
 };
 
-export function TaskCard({ task, index, assigneeName, draggable, onOpen }: TaskCardProps) {
+export function TaskCard({ task, index, assigneeName, progress, draggable, onOpen }: TaskCardProps) {
   const [dragging, setDragging] = useState(false);
   // Comparar texto "AAAA-MM-DD" funciona porque a ordem alfabética é a ordem das datas.
   const overdue = task.dueDate !== null && task.dueDate.slice(0, 10) < todayISO();
@@ -68,6 +70,15 @@ export function TaskCard({ task, index, assigneeName, draggable, onOpen }: TaskC
             <CalendarDays className="size-3.5" aria-hidden="true" />
             {overdue && "Venceu em "}
             {formatDate(task.dueDate)}
+          </span>
+        )}
+        {progress && progress.total > 0 && (
+          <span
+            className={cn("flex items-center gap-1", progress.done === progress.total ? "text-green-700" : "text-muted-foreground")}
+            aria-label={`Checklist: ${progress.done} de ${progress.total} concluídos`}
+          >
+            <ListChecks className="size-3.5" aria-hidden="true" />
+            {progress.done}/{progress.total}
           </span>
         )}
         {assigneeName && (

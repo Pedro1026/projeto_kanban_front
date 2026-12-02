@@ -1,9 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { subtasksService } from "@/services/subtasksService";
 import { taskGroupsService } from "@/services/taskGroupsService";
 import { tasksService } from "@/services/tasksService";
 import { getErrorMessage } from "@/types/appError";
+import type { ChecklistProgress } from "@/types/subtask";
 import type { TaskInput } from "@/types/task";
 import type { TaskGroup } from "@/types/taskGroup";
+
+type SetProgress = Dispatch<SetStateAction<Record<string, ChecklistProgress>>>;
+
+// Indicador "2/5" de um card. A listagem de colunas não traz as subtarefas,
+// então buscamos o checklist de cada card. Se falhar, o card só fica sem indicador.
+// Fica fora do hook para o useEffect poder usar sem virar dependência.
+async function loadProgress(taskId: string, setProgress: SetProgress) {
+  try {
+    const items = await subtasksService.listByTask(taskId);
+    const done = items.filter((i) => i.done).length;
+    setProgress((prev) => ({ ...prev, [taskId]: { done, total: items.length } }));
+  } catch {
+    // indicador é secundário: sem ele o quadro continua funcionando
+  }
+}
+
+function loadAllProgress(columns: TaskGroup[], setProgress: SetProgress) {
+  columns.flatMap((c) => c.tasks).forEach((t) => loadProgress(t.id, setProgress));
+}
 
 // Estado do quadro: colunas (cada uma com seus cards), carregamento e mensagens.
 // Os cards não têm lista própria: vêm dentro das colunas, então há uma única fonte de verdade.
@@ -12,21 +33,31 @@ export function useBoard(boardId: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [progress, setProgress] = useState<Record<string, ChecklistProgress>>({});
 
   useEffect(() => {
     taskGroupsService
       .listByBoard(boardId)
-      .then((data) => setColumns(data))
+      .then((data) => {
+        setColumns(data);
+        loadAllProgress(data, setProgress);
+      })
       .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [boardId]);
 
   async function reload() {
     try {
-      setColumns(await taskGroupsService.listByBoard(boardId));
+      const data = await taskGroupsService.listByBoard(boardId);
+      setColumns(data);
+      loadAllProgress(data, setProgress);
     } catch (err) {
       setError(getErrorMessage(err));
     }
+  }
+
+  function refreshProgress(taskId: string) {
+    loadProgress(taskId, setProgress);
   }
 
   function clearMessages() {
@@ -104,6 +135,8 @@ export function useBoard(boardId: string) {
 
   return {
     columns,
+    progress,
+    refreshProgress,
     loading,
     error,
     success,
