@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { Archive } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
-import { Checklist } from "./Checklist";
 import { toDateInput, todayISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { compactErrors, validateDueDate, validateTaskDescription, validateTaskTitle } from "@/lib/validation";
@@ -13,6 +13,7 @@ import { getErrorMessage } from "@/types/appError";
 import type { ProjectMember } from "@/types/project";
 import { PRIORITY_LABEL, type Priority, type Task, type TaskInput } from "@/types/task";
 import type { TaskGroup } from "@/types/taskGroup";
+import { Checklist } from "./Checklist";
 
 type TaskModalProps = {
   task: Task | null; // null = criar card
@@ -173,51 +174,58 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
         {!isNew && <Checklist taskId={task.id} readOnly={readOnly} onChange={onChecklistChange} />}
 
         {!isNew && !readOnly && (
-          <>
-            <p className="text-xs text-muted-foreground">
-              Limitação da API: depois de preenchidos, descrição, responsável e prazo podem ser trocados, mas não
-              apagados.
-            </p>
-
-            {/* Alternativa ao arrastar, para quem usa teclado. */}
-            <Field label="Mover para...">
-              {(id) => (
-                <Select
-                  id={id}
-                  value=""
-                  onChange={(e) => {
-                    if (!e.target.value) return;
-                    onMove(e.target.value);
-                    onClose(); // o que não foi salvo no formulário é descartado
-                  }}
-                >
-                  <option value="">Escolha a coluna</option>
-                  {columns
-                    .filter((c) => c.id !== task.taskGroupId)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                </Select>
-              )}
-            </Field>
-          </>
+          <p className="text-xs text-muted-foreground">
+            Limitação da API: depois de preenchidos, descrição, responsável e prazo podem ser trocados, mas não apagados.
+          </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 pt-2">
+        {/* Barra de ações, como no protótipo: arquivar e mover à esquerda, salvar à direita. */}
+        <div className="-mx-6 -mb-6 flex flex-wrap items-center gap-2 border-t bg-muted/40 px-6 py-4">
           {!isNew && !readOnly && !confirmArchive && (
-            <Button type="button" variant="destructive" className="h-9 px-4" onClick={() => setConfirmArchive(true)} disabled={saving}>
-              Arquivar
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-label="Arquivar card"
+                title="Arquivar card"
+                className="size-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => setConfirmArchive(true)}
+                disabled={saving}
+              >
+                <Archive />
+              </Button>
+
+              {/* Alternativa ao arrastar, para quem usa teclado. */}
+              <Select
+                compact
+                aria-label="Mover para outra coluna"
+                className="w-40"
+                value=""
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  onMove(e.target.value);
+                  onClose(); // o que não foi salvo no formulário é descartado
+                }}
+              >
+                <option value="">Mover para...</option>
+                {columns
+                  .filter((c) => c.id !== task.taskGroupId)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+              </Select>
+            </>
           )}
           {!isNew && !readOnly && confirmArchive && (
             <>
-              <Button type="button" variant="destructive" className="h-9 px-4" onClick={handleArchive} disabled={saving}>
-                Confirmar arquivamento
+              <span className="text-sm font-medium">Arquivar este card?</span>
+              <Button type="button" variant="destructive" className="h-9 px-3" onClick={handleArchive} disabled={saving}>
+                Sim, arquivar
               </Button>
-              <Button type="button" variant="ghost" className="h-9 px-4" onClick={() => setConfirmArchive(false)} disabled={saving}>
-                Voltar
+              <Button type="button" variant="ghost" className="h-9 px-3" onClick={() => setConfirmArchive(false)} disabled={saving}>
+                Não
               </Button>
             </>
           )}
@@ -234,7 +242,7 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
                 Cancelar
               </Button>
               <Button type="submit" className="h-9 px-4" disabled={saving}>
-                {saving ? "Salvando..." : "Salvar"}
+                {saving ? "Salvando..." : isNew ? "Criar card" : "Salvar alterações"}
               </Button>
             </>
           )}

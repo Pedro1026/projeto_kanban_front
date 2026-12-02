@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { CircleUserRound } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
@@ -105,10 +105,7 @@ export function Profile() {
 
       <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 md:flex-row">
         <div className="flex flex-col items-center gap-2 md:w-40">
-          <CircleUserRound
-            className="size-24 text-muted-foreground"
-            strokeWidth={1.2}
-          />
+          <Avatar name={user?.username ?? ""} size="lg" />
           {/* A API não tem foto de perfil, por isso o botão fica desabilitado. */}
           <Button
             variant="outline"

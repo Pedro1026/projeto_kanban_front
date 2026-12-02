@@ -77,14 +77,31 @@ export function Column({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "flex w-72 shrink-0 flex-col gap-3 rounded-xl border-2 border-transparent bg-slate-100 p-3 transition-colors",
+        // snap-start: no celular, a rolagem horizontal "encaixa" uma coluna por vez.
+        "flex max-h-[calc(100svh-13rem)] w-[85vw] shrink-0 snap-start flex-col gap-3 rounded-xl border-2 border-transparent bg-slate-100 p-3 transition-colors sm:w-72",
         isOver && "border-primary/60 bg-blue-50",
       )}
     >
-      <header className="flex items-center justify-between gap-2">
-        <h3 className="truncate font-semibold" title={column.name}>
-          {column.name} <span className="font-normal text-muted-foreground">({column.tasks.length})</span>
+      <header className="flex items-center gap-2">
+        <h3 className="truncate text-sm font-semibold" title={column.name}>
+          {column.name}
         </h3>
+        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700" aria-label={`${column.tasks.length} cards`}>
+          {column.tasks.length}
+        </span>
+        <span className="flex-1" />
+
+        {canEditTasks && (
+          <button
+            type="button"
+            onClick={onAddTask}
+            aria-label={`Adicionar card em ${column.name}`}
+            title="Adicionar card"
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-slate-200 hover:text-foreground"
+          >
+            <Plus className="size-4" />
+          </button>
+        )}
 
         {canEdit && (
           <ActionsMenu
@@ -100,8 +117,13 @@ export function Column({
         )}
       </header>
 
-      <div className="flex min-h-12 flex-col gap-2">
-        {column.tasks.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">Nenhum card</p>}
+      {/* Coluna comprida rola por dentro; o quadro continua do tamanho da tela. */}
+      <div className="-mx-1 flex min-h-12 flex-col gap-2 overflow-y-auto px-1 pb-1">
+        {column.tasks.length === 0 && (
+          <p className="rounded-lg border border-dashed border-slate-300 py-6 text-center text-sm text-muted-foreground">
+            {canEditTasks ? "Arraste um card para cá ou clique em +" : "Nenhum card"}
+          </p>
+        )}
         {column.tasks.map((task, index) => (
           <TaskCard
             key={task.id}
@@ -114,16 +136,6 @@ export function Column({
           />
         ))}
       </div>
-
-      {canEditTasks && (
-        <button
-          type="button"
-          onClick={onAddTask}
-          className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:bg-slate-200 hover:text-foreground"
-        >
-          <Plus className="size-4" /> Adicionar card
-        </button>
-      )}
     </section>
   );
 }

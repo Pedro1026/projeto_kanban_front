@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Board } from "@/components/kanban/Board";
 import { Alert } from "@/components/ui/Alert";
 import { Select } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { boardsService } from "@/services/boardsService";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
@@ -40,7 +41,7 @@ export function BoardPage() {
       .catch(() => setMembers([]));
   }, [projectId]);
 
-  if (loading) return <p className="text-muted-foreground">Carregando quadro...</p>;
+  if (loading) return <Skeleton className="h-10 w-80 max-w-full" />;
 
   if (error || !project) {
     return (
@@ -55,34 +56,35 @@ export function BoardPage() {
 
   const boardExists = boards.some((b) => b.id === boardId);
 
+  // Título + seletor de quadro. Vai para dentro do Board, que põe o "Nova Coluna" na mesma linha.
+  const header = (
+    <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <Link to={`/projetos/${projectId}?aba=quadros`} aria-label="Voltar para o projeto" className="rounded p-1 hover:bg-muted">
+        <ArrowLeft className="size-5" />
+      </Link>
+      <h1 className="truncate text-2xl font-bold">{project.name}</h1>
+
+      <label className="sr-only" htmlFor="board-select">
+        Quadro
+      </label>
+      <Select
+        compact
+        id="board-select"
+        value={boardId}
+        onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
+      >
+        {!boardExists && <option value={boardId}>Quadro não encontrado</option>}
+        {boards.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+
   return (
     <section className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to={`/projetos/${projectId}?aba=quadros`}
-          aria-label="Voltar para o projeto"
-          className="rounded p-1 hover:bg-muted"
-        >
-          <ArrowLeft className="size-5" />
-        </Link>
-        <h1 className="truncate text-2xl font-bold">{project.name}</h1>
-
-        <label className="sr-only" htmlFor="board-select">
-          Quadro
-        </label>
-        <Select compact
-          id="board-select"
-          value={boardId}
-          onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
-        >
-          {!boardExists && <option value={boardId}>Quadro não encontrado</option>}
-          {boards.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </Select>
-      </div>
 
       {boardExists ? (
         // key: ao trocar de quadro, o componente começa do zero (com "Carregando...").
@@ -92,9 +94,13 @@ export function BoardPage() {
           canEdit={canEdit(project.role)}
           canEditTasks={canEditTasks(project.role)}
           members={members}
+          header={header}
         />
       ) : (
-        <Alert>Este quadro não existe ou foi excluído.</Alert>
+        <>
+          {header}
+          <Alert>Este quadro não existe ou foi excluído.</Alert>
+        </>
       )}
     </section>
   );

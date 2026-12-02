@@ -5,6 +5,8 @@ import { BoardsSection } from "@/components/projects/BoardsSection";
 import { MembersSection } from "@/components/projects/MembersSection";
 import { ProjectSettings } from "@/components/projects/ProjectSettings";
 import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { projectsService } from "@/services/projectsService";
@@ -36,7 +38,15 @@ export function ProjectDetails() {
       .finally(() => setLoading(false));
   }, [projectId]);
 
-  if (loading) return <p className="text-muted-foreground">Carregando projeto...</p>;
+  if (loading) {
+    return (
+      <section className="flex flex-col gap-6" aria-label="Carregando projeto">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-6 w-96 max-w-full" />
+        <Skeleton className="h-24" />
+      </section>
+    );
+  }
 
   if (error || !project) {
     return (
@@ -62,7 +72,9 @@ export function ProjectDetails() {
         <h1 className="truncate text-2xl font-bold">{project.name}</h1>
       </div>
 
-      <nav className="flex gap-6 overflow-x-auto border-b" aria-label="Abas do projeto">
+      {/* overflow-y-hidden: só overflow-x-auto ligava também a rolagem vertical (aparecia uma barra "⇕"
+          por causa do -mb-px das abas, que passa 1px da borda). */}
+      <nav className="flex gap-6 overflow-x-auto overflow-y-hidden border-b" aria-label="Abas do projeto">
         {visibleTabs.map((t) => (
           <button
             key={t.id}
@@ -89,11 +101,7 @@ export function ProjectDetails() {
             <div>
               <dt className="text-sm text-muted-foreground">Status</dt>
               <dd>
-                {project.archivedAt ? (
-                  <span className="rounded bg-slate-200 px-2 py-0.5 text-sm font-medium">Arquivado</span>
-                ) : (
-                  <span className="rounded bg-green-100 px-2 py-0.5 text-sm font-medium text-green-700">Ativo</span>
-                )}
+                {project.archivedAt ? <Badge tone="slate">Arquivado</Badge> : <Badge tone="green">Ativo</Badge>}
               </dd>
             </div>
             <div>

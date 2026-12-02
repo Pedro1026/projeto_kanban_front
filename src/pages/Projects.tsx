@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
@@ -72,7 +73,7 @@ export function Projects() {
       {success && <Alert variant="info">{success}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      {loading && <p className="text-muted-foreground">Carregando...</p>}
+      {loading && <Skeleton className="h-32" />}
 
       {!loading && projects.length === 0 && !error && (
         <p className="text-muted-foreground">Nenhum projeto arquivado.</p>

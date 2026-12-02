@@ -33,7 +33,7 @@ export function Modal({ title, onClose, children, size = "md" }: ModalProps) {
         aria-label={title}
         className={cn(
           "max-h-[90vh] w-full overflow-y-auto rounded-xl bg-card p-6 shadow-xl",
-          size === "md" ? "max-w-md" : "max-w-lg",
+          size === "md" ? "max-w-md" : "max-w-xl",
         )}
       >
         <div className="mb-4 flex items-center justify-between">

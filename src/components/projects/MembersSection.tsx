@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import { Trash2, UserPlus } from "lucide-react";
+import { Trash2, UserCog, UserPlus } from "lucide-react";
+import { ActionsMenu } from "@/components/ui/ActionsMenu";
+import { Avatar } from "@/components/ui/Avatar";
+import { Badge } from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/Select";
 import { projectsService } from "@/services/projectsService";
 import { usersService } from "@/services/usersService";
+import { ROLE_TONE } from "@/lib/tones";
 import { getErrorMessage } from "@/types/appError";
 import { ASSIGNABLE_ROLES, ROLE_LABEL, type ProjectMember, type ProjectRole } from "@/types/project";
 import { AddMemberModal } from "./AddMemberModal";
@@ -85,49 +89,44 @@ export function MembersSection({ projectId, canEdit }: MembersSectionProps) {
       {success && <Alert variant="info">{success}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      {loading && <p className="text-muted-foreground">Carregando membros...</p>}
+      {loading && (
+        <div className="flex flex-col gap-2" aria-label="Carregando membros">
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+        </div>
+      )}
 
       {!loading && !error && members.length === 0 && <p className="text-muted-foreground">Nenhum membro encontrado.</p>}
 
       {members.length > 0 && (
         <ul className="divide-y rounded-xl border bg-card">
           {members.map((member) => (
-            <li key={member.userId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="font-medium">{member.username}</p>
+            <li key={member.userId} className="flex items-center gap-3 px-4 py-3">
+              <Avatar name={member.username} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{member.username}</p>
                 <p className="truncate text-sm text-muted-foreground">{member.email}</p>
               </div>
 
-              {/* O dono não muda de papel nem sai do projeto (a API recusa). */}
-              {canEdit && member.role !== "OWNER" ? (
-                <div className="flex items-center gap-2">
-                  <label className="sr-only" htmlFor={`role-${member.userId}`}>
-                    Papel de {member.username}
-                  </label>
-                  <Select
-                    compact
-                    id={`role-${member.userId}`}
-                    value={member.role}
-                    onChange={(e) => handleChangeRole(member, e.target.value as ProjectRole)}
-                  >
-                    {ASSIGNABLE_ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {ROLE_LABEL[r]}
-                      </option>
-                    ))}
-                  </Select>
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(member)}
-                    aria-label={`Remover ${member.username}`}
-                    className="rounded p-2 text-destructive hover:bg-destructive/10"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              ) : (
-                <span className="text-sm">{ROLE_LABEL[member.role]}</span>
-              )}
+              <Badge tone={ROLE_TONE[member.role]}>{ROLE_LABEL[member.role]}</Badge>
+
+              {/* O dono não muda de papel nem sai do projeto (a API recusa). O espaço vazio mantém o alinhamento. */}
+              {canEdit &&
+                (member.role === "OWNER" ? (
+                  <span className="w-7" aria-hidden="true" />
+                ) : (
+                  <ActionsMenu
+                    label={`Ações do membro ${member.username}`}
+                    actions={[
+                      ...ASSIGNABLE_ROLES.filter((r) => r !== member.role).map((r) => ({
+                        label: `Tornar ${ROLE_LABEL[r]}`,
+                        icon: <UserCog />,
+                        onSelect: () => handleChangeRole(member, r),
+                      })),
+                      { label: "Remover do projeto", icon: <Trash2 />, onSelect: () => handleRemove(member), danger: true },
+                    ]}
+                  />
+                ))}
             </li>
           ))}
         </ul>

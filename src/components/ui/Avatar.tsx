@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 type AvatarProps = { name: string; size?: "sm" | "md" | "lg"; className?: string };
 
-const sizeClass = { sm: "size-6 text-[10px]", md: "size-8 text-xs", lg: "size-20 text-2xl" };
+const sizeClass = { sm: "size-6 text-[10px]", md: "size-8 text-xs", lg: "size-24 text-3xl" };
 
 // Círculo com as iniciais. A API não tem foto de perfil, então a cor vem do nome.
 export function Avatar({ name, size = "md", className }: AvatarProps) {

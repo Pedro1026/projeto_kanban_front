@@ -1,16 +1,12 @@
 import { useState, type DragEvent, type KeyboardEvent } from "react";
-import { CalendarDays, ListChecks, UserRound } from "lucide-react";
+import { CalendarDays, ListChecks } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { Badge } from "@/components/ui/Badge";
 import { formatDate, todayISO } from "@/lib/date";
+import { PRIORITY_TONE } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 import type { ChecklistProgress } from "@/types/subtask";
-import { PRIORITY_LABEL, type Priority, type Task } from "@/types/task";
-
-// Cor de cada prioridade (Alta = vermelho, Média = amarelo, Baixa = verde).
-const priorityColor: Record<Priority, string> = {
-  HIGH: "bg-red-100 text-red-700",
-  MEDIUM: "bg-amber-100 text-amber-800",
-  LOW: "bg-green-100 text-green-700",
-};
+import { PRIORITY_LABEL, type Task } from "@/types/task";
 
 type TaskCardProps = {
   task: Task;
@@ -52,7 +48,7 @@ export function TaskCard({ task, index, assigneeName, progress, draggable, onOpe
       onDragStart={handleDragStart}
       onDragEnd={() => setDragging(false)}
       className={cn(
-        "flex flex-col gap-2 rounded-lg border bg-card p-3 text-left shadow-xs transition-shadow hover:shadow-md",
+        "flex flex-col gap-2 rounded-lg border bg-card p-3 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-md",
         "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
         dragging && "opacity-40",
@@ -60,11 +56,7 @@ export function TaskCard({ task, index, assigneeName, progress, draggable, onOpe
     >
       <h4 className="text-sm font-medium break-words">{task.title}</h4>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        {task.priority && (
-          <span className={`rounded px-1.5 py-0.5 font-medium ${priorityColor[task.priority]}`}>
-            {PRIORITY_LABEL[task.priority]}
-          </span>
-        )}
+        {task.priority && <Badge tone={PRIORITY_TONE[task.priority]}>{PRIORITY_LABEL[task.priority]}</Badge>}
         {task.dueDate && (
           <span className={cn("flex items-center gap-1", overdue ? "font-medium text-destructive" : "text-muted-foreground")}>
             <CalendarDays className="size-3.5" aria-hidden="true" />
@@ -82,9 +74,8 @@ export function TaskCard({ task, index, assigneeName, progress, draggable, onOpe
           </span>
         )}
         {assigneeName && (
-          <span className="ml-auto flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-blue-800">
-            <UserRound className="size-3" aria-hidden="true" />
-            {assigneeName}
+          <span className="ml-auto" aria-label={`Responsável: ${assigneeName}`}>
+            <Avatar name={assigneeName} size="sm" />
           </span>
         )}
       </div>

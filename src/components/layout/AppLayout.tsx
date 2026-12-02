@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router';
-import { CircleUserRound, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { useAuth } from '@/hooks/useAuth';
 import { Sidebar } from './Sidebar';
 
@@ -24,7 +25,7 @@ export function AppLayout() {
             <Menu className="size-5" />
           </button>
           <div className="flex items-center gap-2 text-sm font-medium">
-            <CircleUserRound className="size-7 text-muted-foreground" aria-hidden="true" />
+            {user && <Avatar name={user.username} />}
             <span>{user?.username}</span>
           </div>
         </header>

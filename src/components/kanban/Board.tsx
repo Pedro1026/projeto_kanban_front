@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { NameFormModal } from "@/components/ui/NameFormModal";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useBoard } from "@/hooks/useBoard";
 import { validateColumnName } from "@/lib/validation";
 import { dataSource } from "@/services/config";
@@ -18,6 +19,7 @@ type BoardProps = {
   canEdit: boolean; // colunas: OWNER e ADMIN
   canEditTasks: boolean; // cards: todos menos VIEWER
   members: ProjectMember[];
+  header?: ReactNode; // título + seletor de quadro, na mesma linha do "Nova Coluna" (como no protótipo)
 };
 
 // Qual modal de card está aberto: criar numa coluna ou abrir um card existente.
@@ -26,7 +28,7 @@ type TaskModalState = { mode: "create"; column: TaskGroup } | { mode: "edit"; ta
 const usesMock = dataSource.taskGroups === "mock" || dataSource.tasks === "mock";
 
 // Quadro Kanban: colunas com seus cards, ações das colunas e dos cards.
-export function Board({ boardId, canEdit, canEditTasks, members }: BoardProps) {
+export function Board({ boardId, canEdit, canEditTasks, members, header }: BoardProps) {
   const board = useBoard(boardId);
   const { columns, loading, error, success } = board;
   const [showCreate, setShowCreate] = useState(false);
@@ -75,19 +77,26 @@ export function Board({ boardId, canEdit, canEditTasks, members }: BoardProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {canEdit && (
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {header}
+        {canEdit && (
           <Button className="h-10 px-4" onClick={() => setShowCreate(true)}>
             <Plus /> Nova Coluna
           </Button>
-        </div>
-      )}
+        )}
+      </div>
 
       {usesMock && <p className="text-xs text-muted-foreground">Quadro com dados simulados.</p>}
       {success && <Alert variant="info">{success}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      {loading && <p className="text-muted-foreground">Carregando colunas...</p>}
+      {loading && (
+        <div className="flex gap-4 overflow-hidden" aria-label="Carregando quadro">
+          <Skeleton className="h-72 w-72 shrink-0" />
+          <Skeleton className="h-56 w-72 shrink-0" />
+          <Skeleton className="h-40 w-72 shrink-0" />
+        </div>
+      )}
 
       {!loading && columns.length === 0 && !error && (
         <p className="text-muted-foreground">
@@ -97,7 +106,7 @@ export function Board({ boardId, canEdit, canEditTasks, members }: BoardProps) {
 
       {/* Só esta área rola na horizontal; a página continua do tamanho da tela. */}
       {columns.length > 0 && (
-        <div className="flex items-start gap-4 overflow-x-auto pb-4">
+        <div className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-4 sm:snap-none">
           {columns.map((column, index) => (
             <Column
               key={column.id}
