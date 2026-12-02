@@ -19,14 +19,14 @@ export function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          className="fixed inset-0 z-30 bg-black/40 duration-200 animate-in fade-in md:hidden motion-reduce:animate-none"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-sidebar text-sidebar-foreground transition-transform",
+          "fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-sidebar text-sidebar-foreground transition-transform motion-reduce:transition-none",
           "md:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
         )}

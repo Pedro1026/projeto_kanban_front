@@ -124,7 +124,7 @@ export function Checklist({ taskId, readOnly, onChange }: ChecklistProps) {
             onChange={(e) => setNewText(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Novo item..."
-            className="h-9 flex-1 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
           />
           <Button type="button" variant="outline" className="h-9 px-3" onClick={handleAdd} disabled={saving || !newText.trim()}>
             <Plus /> Adicionar

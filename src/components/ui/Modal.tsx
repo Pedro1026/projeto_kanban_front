@@ -21,7 +21,7 @@ export function Modal({ title, onClose, children, size = "md" }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 duration-200 animate-in fade-in motion-reduce:animate-none"
       // Só fecha se o clique foi no fundo, não dentro da caixa.
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -32,7 +32,7 @@ export function Modal({ title, onClose, children, size = "md" }: ModalProps) {
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "max-h-[90vh] w-full overflow-y-auto rounded-xl bg-card p-6 shadow-xl",
+          "max-h-[90vh] w-full overflow-y-auto rounded-xl bg-card p-6 shadow-xl duration-200 animate-in fade-in zoom-in-95 motion-reduce:animate-none",
           size === "md" ? "max-w-md" : "max-w-xl",
         )}
       >
