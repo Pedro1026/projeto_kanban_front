@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { validateEmail } from "@/lib/validation";
 import { getErrorMessage, isAppError } from "@/types/appError";
 import { ASSIGNABLE_ROLES, ROLE_LABEL, type ProjectRole } from "@/types/project";
@@ -53,18 +54,13 @@ export function AddMemberModal({ onSave, onClose }: AddMemberModalProps) {
         />
         <Field label="Papel">
           {(id) => (
-            <select
-              id={id}
-              value={role}
-              onChange={(e) => setRole(e.target.value as ProjectRole)}
-              className="h-10 rounded-lg border border-input bg-card px-3 text-sm"
-            >
+            <Select id={id} value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
               {ASSIGNABLE_ROLES.map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABEL[r]}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         <div className="flex justify-end gap-2">

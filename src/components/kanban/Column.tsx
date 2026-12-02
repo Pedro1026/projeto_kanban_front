@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from "react";
-import { Archive, ChevronLeft, ChevronRight, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { ActionsMenu } from "@/components/ui/ActionsMenu";
 import { cn } from "@/lib/utils";
 import type { ProjectMember } from "@/types/project";
 import type { ChecklistProgress } from "@/types/subtask";
@@ -42,7 +43,6 @@ export function Column({
   onOpenTask,
   onMoveTask,
 }: ColumnProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [isOver, setIsOver] = useState(false);
 
   const nameOf = (userId: string | null) => members.find((m) => m.userId === userId)?.username;
@@ -70,14 +70,6 @@ export function Column({
     onMoveTask(taskId, card ? Number(card.dataset.taskIndex) : column.tasks.length);
   }
 
-  // Fecha o menu e executa a ação escolhida.
-  function choose(action: () => void) {
-    setMenuOpen(false);
-    action();
-  }
-
-  const menuItem = "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-40";
-
   return (
     <section
       aria-label={`Coluna ${column.name}`}
@@ -89,41 +81,22 @@ export function Column({
         isOver && "border-primary/60 bg-blue-50",
       )}
     >
-      <header className="relative flex items-center justify-between gap-2">
+      <header className="flex items-center justify-between gap-2">
         <h3 className="truncate font-semibold" title={column.name}>
           {column.name} <span className="font-normal text-muted-foreground">({column.tasks.length})</span>
         </h3>
 
         {canEdit && (
-          <button
-            type="button"
-            aria-label={`Ações da coluna ${column.name}`}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="rounded p-1 text-muted-foreground hover:bg-slate-200"
-          >
-            <EllipsisVertical className="size-4" />
-          </button>
-        )}
-
-        {menuOpen && (
-          <div className="absolute top-8 right-0 z-10 w-48 rounded-lg border bg-card p-1 shadow-lg">
-            <button type="button" className={menuItem} onClick={() => choose(onRename)}>
-              <Pencil className="size-4" /> Renomear
-            </button>
-            <button type="button" className={menuItem} disabled={isFirst} onClick={() => choose(onMoveLeft)}>
-              <ChevronLeft className="size-4" /> Mover para a esquerda
-            </button>
-            <button type="button" className={menuItem} disabled={isLast} onClick={() => choose(onMoveRight)}>
-              <ChevronRight className="size-4" /> Mover para a direita
-            </button>
-            <button type="button" className={menuItem} onClick={() => choose(onArchive)}>
-              <Archive className="size-4" /> Arquivar
-            </button>
-            <button type="button" className={`${menuItem} text-destructive`} onClick={() => choose(onDelete)}>
-              <Trash2 className="size-4" /> Excluir
-            </button>
-          </div>
+          <ActionsMenu
+            label={`Ações da coluna ${column.name}`}
+            actions={[
+              { label: "Renomear", icon: <Pencil />, onSelect: onRename },
+              { label: "Mover para a esquerda", icon: <ChevronLeft />, onSelect: onMoveLeft, disabled: isFirst },
+              { label: "Mover para a direita", icon: <ChevronRight />, onSelect: onMoveRight, disabled: isLast },
+              { label: "Arquivar", icon: <Archive />, onSelect: onArchive },
+              { label: "Excluir", icon: <Trash2 />, onSelect: onDelete, danger: true },
+            ]}
+          />
         )}
       </header>
 

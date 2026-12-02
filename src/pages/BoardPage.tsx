@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Board } from "@/components/kanban/Board";
 import { Alert } from "@/components/ui/Alert";
+import { Select } from "@/components/ui/Select";
 import { boardsService } from "@/services/boardsService";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
@@ -69,11 +70,10 @@ export function BoardPage() {
         <label className="sr-only" htmlFor="board-select">
           Quadro
         </label>
-        <select
+        <Select compact
           id="board-select"
           value={boardId}
           onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
-          className="h-9 rounded-lg border bg-card px-3 text-sm"
         >
           {!boardExists && <option value={boardId}>Quadro não encontrado</option>}
           {boards.map((b) => (
@@ -81,7 +81,7 @@ export function BoardPage() {
               {b.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {boardExists ? (

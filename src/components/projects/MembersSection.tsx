@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Trash2, UserPlus } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/Select";
 import { projectsService } from "@/services/projectsService";
 import { usersService } from "@/services/usersService";
 import { getErrorMessage } from "@/types/appError";
@@ -103,18 +104,18 @@ export function MembersSection({ projectId, canEdit }: MembersSectionProps) {
                   <label className="sr-only" htmlFor={`role-${member.userId}`}>
                     Papel de {member.username}
                   </label>
-                  <select
+                  <Select
+                    compact
                     id={`role-${member.userId}`}
                     value={member.role}
                     onChange={(e) => handleChangeRole(member, e.target.value as ProjectRole)}
-                    className="h-9 rounded-lg border bg-card px-2 text-sm"
                   >
                     {ASSIGNABLE_ROLES.map((r) => (
                       <option key={r} value={r}>
                         {ROLE_LABEL[r]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <button
                     type="button"
                     onClick={() => handleRemove(member)}

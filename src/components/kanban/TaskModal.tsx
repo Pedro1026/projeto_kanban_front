@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { Checklist } from "./Checklist";
 import { toDateInput, todayISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -120,30 +121,28 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Prioridade">
             {(id) => (
-              <select
+              <Select
                 id={id}
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as Priority)}
                 disabled={readOnly}
-                className={cn(fieldClass, "h-10")}
               >
                 {priorities.map((p) => (
                   <option key={p} value={p}>
                     {PRIORITY_LABEL[p]}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
 
           <Field label="Responsável">
             {(id) => (
-              <select
+              <Select
                 id={id}
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
                 disabled={readOnly}
-                className={cn(fieldClass, "h-10")}
               >
                 <option value="">Sem responsável</option>
                 {members.map((m) => (
@@ -151,7 +150,7 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
                     {m.username}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
 
@@ -183,7 +182,7 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
             {/* Alternativa ao arrastar, para quem usa teclado. */}
             <Field label="Mover para...">
               {(id) => (
-                <select
+                <Select
                   id={id}
                   value=""
                   onChange={(e) => {
@@ -191,7 +190,6 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
                     onMove(e.target.value);
                     onClose(); // o que não foi salvo no formulário é descartado
                   }}
-                  className={cn(fieldClass, "h-10")}
                 >
                   <option value="">Escolha a coluna</option>
                   {columns
@@ -201,7 +199,7 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
                         {c.name}
                       </option>
                     ))}
-                </select>
+                </Select>
               )}
             </Field>
           </>
