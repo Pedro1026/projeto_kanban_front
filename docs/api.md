@@ -152,6 +152,10 @@ está em inglês ou falta.
 5. PATCH/DELETE de subtarefa inexistente responde 200.
 6. **Duplicar quadro copia também as colunas arquivadas**, e elas aparecem ativas na cópia (bug do backend).
 7. **Desarquivar coluna** não existe: coluna arquivada some do quadro de vez.
+8. **PUT de tarefa não apaga campos**: `null` significa "manter". Depois de preenchidos,
+   descrição, responsável e prazo só podem ser trocados, não removidos (conferido com curl, 2026-12-02).
+9. **Arquivar tarefa não renumera** as outras (ficam buracos, ex.: 1, 2). Mover renumera as
+   colunas de origem e destino para 0..n-1, então o front ordena sempre por `position`.
 
 ## Histórico (branch `ref/revision`, sem as correções)
 
