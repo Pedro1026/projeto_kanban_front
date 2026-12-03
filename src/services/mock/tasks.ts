@@ -65,4 +65,17 @@ export const mockTasksService: TasksService = {
     await delay();
     patchTask(id, { isArchived: true });
   },
+
+  async listArchived(taskGroupIds) {
+    await delay();
+    return getMockGroups()
+      .filter((g) => taskGroupIds.includes(g.id))
+      .flatMap((g) => g.tasks)
+      .filter((t) => t.isArchived);
+  },
+
+  async restore(id) {
+    await delay();
+    patchTask(id, { isArchived: false });
+  },
 };

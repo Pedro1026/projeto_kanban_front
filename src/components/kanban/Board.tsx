@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Plus } from "lucide-react";
+import { Archive, Plus } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { NameFormModal } from "@/components/ui/NameFormModal";
@@ -11,6 +11,7 @@ import { taskGroupsService } from "@/services/taskGroupsService";
 import type { ProjectMember } from "@/types/project";
 import type { Task } from "@/types/task";
 import type { TaskGroup } from "@/types/taskGroup";
+import { ArchivedTasksModal } from "./ArchivedTasksModal";
 import { Column } from "./Column";
 import { TaskModal } from "./TaskModal";
 
@@ -34,6 +35,7 @@ export function Board({ boardId, canEdit, canEditTasks, members, header }: Board
   const [showCreate, setShowCreate] = useState(false);
   const [renaming, setRenaming] = useState<TaskGroup | null>(null);
   const [taskModal, setTaskModal] = useState<TaskModalState>(null);
+  const [showArchived, setShowArchived] = useState(false);
 
   async function handleCreateColumn(name: string) {
     board.clearMessages();
@@ -79,11 +81,19 @@ export function Board({ boardId, canEdit, canEditTasks, members, header }: Board
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {header}
-        {canEdit && (
-          <Button className="h-10 px-4" onClick={() => setShowCreate(true)}>
-            <Plus /> Nova Coluna
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Quem pode arquivar card (todos menos VIEWER) também pode restaurar. */}
+          {canEditTasks && columns.length > 0 && (
+            <Button variant="outline" className="h-10 px-4" onClick={() => setShowArchived(true)}>
+              <Archive /> Arquivados
+            </Button>
+          )}
+          {canEdit && (
+            <Button className="h-10 px-4" onClick={() => setShowCreate(true)}>
+              <Plus /> Nova Coluna
+            </Button>
+          )}
+        </div>
       </div>
 
       {usesMock && <p className="text-xs text-muted-foreground">Quadro com dados simulados.</p>}
@@ -148,6 +158,10 @@ export function Board({ boardId, canEdit, canEditTasks, members, header }: Board
           onSave={handleRenameColumn}
           onClose={() => setRenaming(null)}
         />
+      )}
+
+      {showArchived && (
+        <ArchivedTasksModal columns={columns} onRestore={board.restoreTask} onClose={() => setShowArchived(false)} />
       )}
 
       {taskModal && modalColumn && (

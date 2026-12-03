@@ -99,6 +99,10 @@ export function useBoard(boardId: string) {
     return saveFromModal(() => tasksService.archive(taskId), "Card arquivado.");
   }
 
+  function restoreTask(taskId: string) {
+    return saveFromModal(() => tasksService.restore(taskId), "Card restaurado.");
+  }
+
   /**
    * Move o card para a coluna de destino, no lugar `toIndex` (sem índice: vai para o fim).
    * Atualização otimista: a tela muda na hora; se a API falhar, volta como estava.
@@ -147,6 +151,7 @@ export function useBoard(boardId: string) {
     createTask,
     updateTask,
     archiveTask,
+    restoreTask,
     moveTask,
   };
 }
