@@ -1,12 +1,17 @@
 import { avatarColor } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 
-type AvatarProps = { name: string; size?: "sm" | "md" | "lg"; className?: string };
+type AvatarProps = {
+  name: string;
+  size?: "sm" | "md" | "lg";
+  shape?: "circle" | "rounded";
+  className?: string;
+};
 
-const sizeClass = { sm: "size-6 text-[10px]", md: "size-8 text-xs", lg: "size-24 text-3xl" };
+const sizeClass = { sm: "size-7 text-[11px]", md: "size-8 text-xs", lg: "size-20 text-2xl" };
 
-// Círculo com as iniciais. A API não tem foto de perfil, então a cor vem do nome.
-export function Avatar({ name, size = "md", className }: AvatarProps) {
+// Avatar com as iniciais em tons suaves da paleta Forest Kanban.
+export function Avatar({ name, size = "md", shape = "circle", className }: AvatarProps) {
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -18,7 +23,13 @@ export function Avatar({ name, size = "md", className }: AvatarProps) {
     <span
       title={name}
       aria-hidden="true"
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-semibold", sizeClass[size], avatarColor(name), className)}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center font-semibold",
+        shape === "rounded" ? (size === "lg" ? "rounded-xl" : "rounded-lg") : "rounded-full",
+        sizeClass[size],
+        avatarColor(name),
+        className,
+      )}
     >
       {initials || "?"}
     </span>

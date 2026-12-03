@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { ArchiveRestore, Folder, Trash2 } from "lucide-react";
+import { useBreadcrumb } from "@/components/layout/breadcrumb";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -11,6 +13,7 @@ import { formatDate } from "@/lib/date";
 // Tela de projetos arquivados: aqui o usuário restaura ou exclui de vez.
 // Os projetos ativos ficam no Dashboard.
 export function Projects() {
+  useBreadcrumb([{ label: "Projetos" }]);
   const { user } = useAuth();
   const userId = user?.id ?? "";
   const [projects, setProjects] = useState<ArchivedProject[]>([]);
@@ -66,40 +69,58 @@ export function Projects() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Projetos arquivados</h1>
-        <p className="text-sm text-muted-foreground">Os projetos ativos ficam no Dashboard.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Projetos arquivados</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Restaure projetos arquivados ou remova-os permanentemente. Os projetos ativos ficam no Dashboard.
+        </p>
       </div>
 
       {success && <Alert variant="info">{success}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      {loading && <Skeleton className="h-32" />}
+      {loading && <Skeleton className="h-36" />}
 
       {!loading && projects.length === 0 && !error && (
-        <p className="text-muted-foreground">Nenhum projeto arquivado.</p>
+        <div className="rounded-xl border border-dashed border-[#C7DCCD] bg-[#EDF5EF]/60 px-6 py-10 text-center text-sm text-muted-foreground">
+          Nenhum projeto arquivado no momento.
+        </div>
       )}
 
       {projects.length > 0 && (
-        <ul className="divide-y rounded-xl border bg-card">
-          {projects.map((project) => (
-            <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div>
-                <p className="font-medium">{project.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  Arquivado em {formatDate(project.archivedAt)}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="h-9 px-3" onClick={() => handleRestore(project)}>
-                  Restaurar
-                </Button>
-                <Button variant="destructive" className="h-9 px-3" onClick={() => handleDelete(project)}>
-                  Excluir
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(5,31,32,0.03)]">
+          <div className="hidden grid-cols-[1fr_auto] border-b border-border bg-[#F7FAF8] px-5 py-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase sm:grid">
+            <span>Projeto</span>
+            <span>Ações</span>
+          </div>
+          <ul className="divide-y divide-border">
+            {projects.map((project) => (
+              <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#EDF5EF] text-brand-600"
+                  >
+                    <Folder className="size-4.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-foreground">{project.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Arquivado em {formatDate(project.archivedAt)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" className="h-9 px-3.5" onClick={() => handleRestore(project)}>
+                    <ArchiveRestore /> Restaurar
+                  </Button>
+                  <Button variant="destructive" className="h-9 px-3.5" onClick={() => handleDelete(project)}>
+                    <Trash2 /> Excluir
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

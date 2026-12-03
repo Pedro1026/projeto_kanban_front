@@ -12,9 +12,9 @@ export function Alert({ variant = 'error', children, className }: AlertProps) {
     <div
       role={variant === 'error' ? 'alert' : 'status'}
       className={cn(
-        'rounded-lg border px-3 py-2 text-sm',
-        variant === 'error' && 'border-destructive/30 bg-destructive/10 text-destructive',
-        variant === 'info' && 'border-blue-200 bg-blue-50 text-blue-800',
+        'rounded-lg border px-3.5 py-2.5 text-sm',
+        variant === 'error' && 'border-[#F3C4BC] bg-[#FFF3F1] text-[#B74B45]',
+        variant === 'info' && 'border-[#B8DAC0] bg-[#EDF5EF] text-[#163832]',
         className,
       )}
     >

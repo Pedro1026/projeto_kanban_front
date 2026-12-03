@@ -65,35 +65,34 @@ export function Checklist({ taskId, readOnly, onChange }: ChecklistProps) {
   const done = items.filter((i) => i.done).length;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium">Checklist</h3>
-        {items.length > 0 && (
-          <span className="text-xs text-muted-foreground">
-            {done}/{items.length} concluídos
-          </span>
-        )}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-bold text-foreground">
+          {items.length > 0 ? `Checklist (${done} de ${items.length})` : "Checklist (subtarefas)"}
+        </h3>
       </div>
 
       {error && <Alert>{error}</Alert>}
       {loading && <p className="text-sm text-muted-foreground">Carregando checklist...</p>}
-      {!loading && items.length === 0 && !error && <p className="text-sm text-muted-foreground">Nenhum item no checklist.</p>}
+      {!loading && items.length === 0 && !error && (
+        <p className="text-sm text-muted-foreground">Nenhuma subtarefa adicionada.</p>
+      )}
 
       {items.length > 0 && (
         <ul className="flex flex-col gap-1">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted">
+            <li key={item.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/70">
               <input
                 id={`subtask-${item.id}`}
                 type="checkbox"
                 checked={item.done}
                 disabled={readOnly || saving}
                 onChange={() => runAction(() => subtasksService.toggle(item.id))}
-                className="size-4 accent-primary"
+                className="size-4 rounded accent-brand-700"
               />
               <label
                 htmlFor={`subtask-${item.id}`}
-                className={`flex-1 text-sm break-words ${item.done ? "text-muted-foreground line-through" : ""}`}
+                className={`flex-1 text-sm break-words ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}
               >
                 {item.text}
               </label>
@@ -103,7 +102,7 @@ export function Checklist({ taskId, readOnly, onChange }: ChecklistProps) {
                   onClick={() => runAction(() => subtasksService.remove(item.id))}
                   disabled={saving}
                   aria-label={`Apagar item ${item.text}`}
-                  className="rounded p-1 text-muted-foreground hover:text-destructive"
+                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-[#FFF3F1] hover:text-destructive"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -116,18 +115,18 @@ export function Checklist({ taskId, readOnly, onChange }: ChecklistProps) {
       {!readOnly && (
         <div className="flex gap-2">
           <label className="sr-only" htmlFor={`new-subtask-${taskId}`}>
-            Novo item do checklist
+            Nova subtarefa
           </label>
           <input
             id={`new-subtask-${taskId}`}
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Novo item..."
-            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+            placeholder="Nova subtarefa..."
+            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-input px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/20"
           />
-          <Button type="button" variant="outline" className="h-9 px-3" onClick={handleAdd} disabled={saving || !newText.trim()}>
-            <Plus /> Adicionar
+          <Button type="button" variant="outline" className="h-9 px-3.5 font-medium" onClick={handleAdd} disabled={saving || !newText.trim()}>
+            <Plus /> Adicionar subtarefa
           </Button>
         </div>
       )}

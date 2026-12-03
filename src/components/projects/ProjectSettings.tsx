@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Archive } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
@@ -54,28 +55,41 @@ export function ProjectSettings({ project, onRenamed }: ProjectSettingsProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <form onSubmit={handleSave} noValidate className="flex flex-col gap-4 rounded-xl border bg-card p-6 lg:col-span-2">
-        <h2 className="text-lg font-semibold">Informações do projeto</h2>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
+      <form
+        onSubmit={handleSave}
+        noValidate
+        className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(5,31,32,0.03)] lg:col-span-2"
+      >
+        <div className="border-b border-border pb-4">
+          <h2 className="text-base font-bold text-foreground">Informações do projeto</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Atualize o nome do projeto.</p>
+        </div>
+
         {message && <Alert variant="info">{message}</Alert>}
         {error && <Alert>{error}</Alert>}
+
         <Input label="Nome do projeto" value={name} onChange={(e) => setName(e.target.value)} error={nameError} />
         {/* A API não tem descrição de projeto, por isso o campo do protótipo não aparece. */}
-        <div>
-          <Button type="submit" className="h-10 px-4" disabled={saving}>
+        <div className="pt-1">
+          <Button type="submit" className="h-10 px-5 font-semibold" disabled={saving}>
             {saving ? "Salvando..." : "Salvar alterações"}
           </Button>
         </div>
       </form>
 
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-6">
-        <h2 className="text-lg font-semibold">Ações do projeto</h2>
-        <Button variant="destructive" className="h-10 px-4" onClick={handleArchive}>
-          Arquivar projeto
-        </Button>
-        <p className="text-sm text-muted-foreground">
-          O projeto será movido para a lista de projetos arquivados.
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(5,31,32,0.03)]">
+        <div className="border-b border-border pb-4">
+          <h2 className="text-base font-bold text-foreground">Ações do projeto</h2>
+        </div>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Ao arquivar, o projeto será movido para a lista de projetos arquivados.
         </p>
+        <div>
+          <Button variant="destructive" className="h-10 px-4 font-semibold" onClick={handleArchive}>
+            <Archive /> Arquivar projeto
+          </Button>
+        </div>
       </div>
     </div>
   );

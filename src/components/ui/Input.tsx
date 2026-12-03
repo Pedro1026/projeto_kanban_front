@@ -14,15 +14,15 @@ export function Input({ label, icon, error, className, id, ...props }: InputProp
   const errorId = `${inputId}-error`;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+        <label htmlFor={inputId} className="text-[13px] font-semibold text-foreground">
           {label}
         </label>
       )}
       <div className="relative">
         {icon && (
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground [&_svg]:size-4">
+          <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted-foreground [&_svg]:size-4">
             {icon}
           </span>
         )}
@@ -31,10 +31,10 @@ export function Input({ label, icon, error, className, id, ...props }: InputProp
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none transition-colors',
-            'placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40',
+            'h-10 w-full rounded-lg border border-input bg-surface-input px-3.5 text-sm text-foreground outline-none transition-colors',
+            'placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/20',
             'aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:opacity-60',
-            icon && 'pl-9',
+            icon && 'pl-10',
             className,
           )}
           {...props}

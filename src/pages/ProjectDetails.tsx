@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil, Settings } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router";
+import { useBreadcrumb, type BreadcrumbItem } from "@/components/layout/breadcrumb";
 import { BoardsSection } from "@/components/projects/BoardsSection";
 import { MembersSection } from "@/components/projects/MembersSection";
 import { ProjectSettings } from "@/components/projects/ProjectSettings";
+import { ActionsMenu } from "@/components/ui/ActionsMenu";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -29,6 +31,20 @@ export function ProjectDetails() {
   const [project, setProject] = useState<Details | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const activeTabLabel = tabs.find((t) => t.id === tab)?.label;
+  const breadcrumbItems: BreadcrumbItem[] = project
+    ? [
+        { label: "Projetos", to: "/dashboard" },
+        {
+          label: project.name,
+          to: tab !== "visao-geral" ? `/projetos/${project.id}` : undefined,
+        },
+        ...(tab !== "visao-geral" && activeTabLabel ? [{ label: activeTabLabel }] : []),
+      ]
+    : [{ label: "Projetos", to: "/dashboard" }];
+
+  useBreadcrumb(breadcrumbItems);
 
   useEffect(() => {
     projectsService
@@ -65,16 +81,39 @@ export function ProjectDetails() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <Link to="/dashboard" aria-label="Voltar para o Dashboard" className="rounded p-1 hover:bg-muted">
-          <ArrowLeft className="size-5" />
-        </Link>
-        <h1 className="truncate text-2xl font-bold">{project.name}</h1>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3.5">
+          <Link
+            to="/dashboard"
+            aria-label="Voltar para o Dashboard"
+            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+          >
+            <ArrowLeft className="size-4.5" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{project.name}</h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">Gerencie o projeto, a equipe e os quadros.</p>
+          </div>
+        </div>
+
+        {editable && (
+          <ActionsMenu
+            boxed
+            label={`Ações do projeto ${project.name}`}
+            actions={[
+              {
+                label: "Configurações do projeto",
+                icon: <Settings />,
+                onSelect: () => setSearchParams({ aba: "configuracoes" }),
+              },
+            ]}
+          />
+        )}
       </div>
 
       {/* overflow-y-hidden: só overflow-x-auto ligava também a rolagem vertical (aparecia uma barra "⇕"
           por causa do -mb-px das abas, que passa 1px da borda). */}
-      <nav className="flex gap-6 overflow-x-auto overflow-y-hidden border-b" aria-label="Abas do projeto">
+      <nav className="flex gap-7 overflow-x-auto overflow-y-hidden border-b border-border" aria-label="Abas do projeto">
         {visibleTabs.map((t) => (
           <button
             key={t.id}
@@ -82,8 +121,10 @@ export function ProjectDetails() {
             onClick={() => setSearchParams({ aba: t.id })}
             aria-current={tab === t.id ? "page" : undefined}
             className={cn(
-              "-mb-px shrink-0 border-b-2 pb-2 text-sm font-medium",
-              tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+              "-mb-px shrink-0 border-b-2 pb-3 text-sm transition-colors",
+              tab === t.id
+                ? "border-brand-700 font-semibold text-foreground"
+                : "border-transparent font-medium text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
@@ -93,22 +134,44 @@ export function ProjectDetails() {
 
       {tab === "visao-geral" && (
         <>
-          <dl className="grid grid-cols-1 gap-4 rounded-xl border bg-card p-6 sm:grid-cols-3">
-            <div>
-              <dt className="text-sm text-muted-foreground">Criado em</dt>
-              <dd className="font-medium">{formatDate(project.createdAt)}</dd>
+          <div className="rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(5,31,32,0.03)]">
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <h2 className="text-base font-bold text-foreground">Sobre o projeto</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Resumo geral, status atual e sua permissão neste projeto.
+                </p>
+              </div>
+              {editable && (
+                <button
+                  type="button"
+                  onClick={() => setSearchParams({ aba: "configuracoes" })}
+                  aria-label="Editar informações do projeto"
+                  title="Editar projeto"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F3F7F5] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Pencil className="size-4" />
+                </button>
+              )}
             </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Status</dt>
-              <dd>
-                {project.archivedAt ? <Badge tone="slate">Arquivado</Badge> : <Badge tone="green">Ativo</Badge>}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Seu papel</dt>
-              <dd className="font-medium">{ROLE_LABEL[project.role]}</dd>
-            </div>
-          </dl>
+
+            <dl className="mt-5 flex flex-wrap gap-x-12 gap-y-4">
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">Criado em</dt>
+                <dd className="mt-1 text-sm font-bold text-foreground">{formatDate(project.createdAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">Status</dt>
+                <dd className="mt-1">
+                  {project.archivedAt ? <Badge tone="slate">Arquivado</Badge> : <Badge tone="green">Ativo</Badge>}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">Seu papel</dt>
+                <dd className="mt-1 text-sm font-bold text-foreground">{ROLE_LABEL[project.role]}</dd>
+              </div>
+            </dl>
+          </div>
           <BoardsSection projectId={project.id} canEdit={editable} />
         </>
       )}

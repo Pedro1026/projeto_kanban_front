@@ -17,6 +17,7 @@ import { Checklist } from "./Checklist";
 
 type TaskModalProps = {
   task: Task | null; // null = criar card
+  boardName?: string;
   columnName: string;
   columns: TaskGroup[];
   members: ProjectMember[];
@@ -30,12 +31,24 @@ type TaskModalProps = {
 
 // Mesmo visual do componente Input, para select e textarea.
 const fieldClass =
-  "w-full rounded-lg border border-input bg-card px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 aria-invalid:border-destructive disabled:opacity-60";
+  "w-full rounded-lg border border-input bg-surface-input px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/20 aria-invalid:border-destructive disabled:opacity-60";
 
 const priorities = Object.keys(PRIORITY_LABEL) as Priority[];
 
 // Um só formulário para criar, editar e visualizar o card.
-export function TaskModal({ task, columnName, columns, members, readOnly, onSave, onArchive, onMove, onChecklistChange, onClose }: TaskModalProps) {
+export function TaskModal({
+  task,
+  boardName,
+  columnName,
+  columns,
+  members,
+  readOnly,
+  onSave,
+  onArchive,
+  onMove,
+  onChecklistChange,
+  onClose,
+}: TaskModalProps) {
   const isNew = task === null;
   const [title, setTitle] = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
@@ -86,35 +99,35 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
     }
   }
 
-  const modalTitle = isNew ? "Criar card" : readOnly ? "Detalhes do card" : "Editar card";
+  const modalTitle = isNew ? "Criar tarefa" : title.trim() || task.title;
+  const modalSubtitle = boardName ? `${boardName} / ${columnName}` : columnName;
 
   return (
-    <Modal title={modalTitle} onClose={onClose} size="lg">
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <p className="text-xs text-muted-foreground">Coluna: {columnName}</p>
+    <Modal title={modalTitle} subtitle={modalSubtitle} onClose={onClose} size="lg">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         {error && <Alert>{error}</Alert>}
 
         <Input
-          label="Título *"
+          label="Título"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           error={fieldErrors.title}
           disabled={readOnly}
-          autoFocus={!readOnly}
-          placeholder="Título do card"
+          autoFocus={isNew && !readOnly}
+          placeholder="Título da tarefa"
         />
 
         <Field label="Descrição" error={fieldErrors.description}>
           {(id) => (
             <textarea
               id={id}
-              rows={4}
+              rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={fieldErrors.description ? true : undefined}
               disabled={readOnly}
-              placeholder="Descrição do card..."
-              className={cn(fieldClass, "py-2")}
+              placeholder="Descreva o que precisa ser feito."
+              className={cn(fieldClass, "py-2.5")}
             />
           )}
         </Field>
@@ -145,7 +158,7 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
                 onChange={(e) => setAssigneeId(e.target.value)}
                 disabled={readOnly}
               >
-                <option value="">Sem responsável</option>
+                <option value="">Selecionar usuário</option>
                 {members.map((m) => (
                   <option key={m.userId} value={m.userId}>
                     {m.username}
@@ -179,48 +192,24 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
           </p>
         )}
 
-        {/* Barra de ações, como no protótipo: arquivar e mover à esquerda, salvar à direita. */}
-        <div className="-mx-6 -mb-6 flex flex-wrap items-center gap-2 border-t bg-muted/40 px-6 py-4">
+        {/* Barra de ações limpa com divisória, seguindo as telas 08 e 09 */}
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
           {!isNew && !readOnly && !confirmArchive && (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                aria-label="Arquivar card"
-                title="Arquivar card"
-                className="size-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => setConfirmArchive(true)}
-                disabled={saving}
-              >
-                <Archive />
-              </Button>
-
-              {/* Alternativa ao arrastar, para quem usa teclado. */}
-              <Select
-                compact
-                aria-label="Mover para outra coluna"
-                className="w-40"
-                value=""
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  onMove(e.target.value);
-                  onClose(); // o que não foi salvo no formulário é descartado
-                }}
-              >
-                <option value="">Mover para...</option>
-                {columns
-                  .filter((c) => c.id !== task.taskGroupId)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </Select>
-            </>
+            <Button
+              type="button"
+              variant="destructive"
+              size="icon-lg"
+              aria-label="Arquivar tarefa"
+              title="Arquivar tarefa"
+              onClick={() => setConfirmArchive(true)}
+              disabled={saving}
+            >
+              <Archive />
+            </Button>
           )}
           {!isNew && !readOnly && confirmArchive && (
             <>
-              <span className="text-sm font-medium">Arquivar este card?</span>
+              <span className="text-sm font-medium text-foreground">Arquivar esta tarefa?</span>
               <Button type="button" variant="destructive" className="h-9 px-3" onClick={handleArchive} disabled={saving}>
                 Sim, arquivar
               </Button>
@@ -232,17 +221,44 @@ export function TaskModal({ task, columnName, columns, members, readOnly, onSave
 
           <span className="flex-1" />
 
+          {!isNew && !readOnly && !confirmArchive && (
+            /* Alternativa ao arrastar, para quem usa teclado. */
+            <Select
+              compact
+              surface="card"
+              aria-label="Mover para outra coluna"
+              className="w-40"
+              value=""
+              onChange={(e) => {
+                if (!e.target.value) return;
+                onMove(e.target.value);
+                onClose(); // o que não foi salvo no formulário é descartado
+              }}
+            >
+              <option value="">Mover para...</option>
+              {columns
+                .filter((c) => c.id !== task.taskGroupId)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+            </Select>
+          )}
+
           {readOnly ? (
-            <Button type="button" variant="outline" className="h-9 px-4" onClick={onClose}>
+            <Button type="button" variant="outline" className="h-10 px-4" onClick={onClose}>
               Fechar
             </Button>
           ) : (
             <>
-              <Button type="button" variant="outline" className="h-9 px-4" onClick={onClose} disabled={saving}>
-                Cancelar
-              </Button>
-              <Button type="submit" className="h-9 px-4" disabled={saving}>
-                {saving ? "Salvando..." : isNew ? "Criar card" : "Salvar alterações"}
+              {isNew && (
+                <Button type="button" variant="outline" className="h-10 px-4" onClick={onClose} disabled={saving}>
+                  Cancelar
+                </Button>
+              )}
+              <Button type="submit" className="h-10 px-5 font-semibold" disabled={saving}>
+                {saving ? "Salvando..." : isNew ? "Salvar tarefa" : "Salvar alterações"}
               </Button>
             </>
           )}

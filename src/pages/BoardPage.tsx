@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
+import { useBreadcrumb, type BreadcrumbItem } from "@/components/layout/breadcrumb";
 import { Board } from "@/components/kanban/Board";
 import { Alert } from "@/components/ui/Alert";
 import { Select } from "@/components/ui/Select";
@@ -20,6 +21,18 @@ export function BoardPage() {
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const currentBoard = boards.find((b) => b.id === boardId);
+
+  const breadcrumbItems: BreadcrumbItem[] = project
+    ? [
+        { label: "Projetos", to: "/dashboard" },
+        { label: project.name, to: `/projetos/${projectId}` },
+        ...(currentBoard ? [{ label: currentBoard.name }] : []),
+      ]
+    : [{ label: "Projetos", to: "/dashboard" }];
+
+  useBreadcrumb(breadcrumbItems);
 
   // Carrega o projeto (nome e papel) e a lista de quadros para o seletor.
   useEffect(() => {
@@ -54,22 +67,17 @@ export function BoardPage() {
     );
   }
 
-  const boardExists = boards.some((b) => b.id === boardId);
+  const boardExists = Boolean(currentBoard);
 
-  // Título + seletor de quadro. Vai para dentro do Board, que põe o "Nova Coluna" na mesma linha.
-  const header = (
-    <div className="flex min-w-0 flex-wrap items-center gap-3">
-      <Link to={`/projetos/${projectId}?aba=quadros`} aria-label="Voltar para o projeto" className="rounded p-1 hover:bg-muted">
-        <ArrowLeft className="size-5" />
-      </Link>
-      <h1 className="truncate text-2xl font-bold">{project.name}</h1>
-
-      <label className="sr-only" htmlFor="board-select">
+  const boardSelector = (
+    <div className="flex items-center gap-3">
+      <label className="text-sm font-medium text-muted-foreground" htmlFor="board-select">
         Quadro
       </label>
       <Select
-        compact
+        surface="card"
         id="board-select"
+        className="min-w-36"
         value={boardId}
         onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
       >
@@ -85,20 +93,32 @@ export function BoardPage() {
 
   return (
     <section className="flex min-w-0 flex-col gap-6">
-
-      {boardExists ? (
+      {boardExists && currentBoard ? (
         // key: ao trocar de quadro, o componente começa do zero (com "Carregando...").
         <Board
           key={boardId}
           boardId={boardId}
+          boardName={currentBoard.name}
+          projectId={projectId}
+          projectName={project.name}
           canEdit={canEdit(project.role)}
           canEditTasks={canEditTasks(project.role)}
           members={members}
-          header={header}
+          boardSelector={boardSelector}
         />
       ) : (
         <>
-          {header}
+          <div className="flex min-w-0 items-center gap-3.5">
+            <Link
+              to={`/projetos/${projectId}?aba=quadros`}
+              aria-label="Voltar para o projeto"
+              className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+            >
+              <ArrowLeft className="size-4.5" />
+            </Link>
+            <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{project.name}</h1>
+          </div>
+          {boardSelector}
           <Alert>Este quadro não existe ou foi excluído.</Alert>
         </>
       )}

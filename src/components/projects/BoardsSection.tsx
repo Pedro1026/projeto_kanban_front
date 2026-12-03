@@ -77,11 +77,14 @@ export function BoardsSection({ projectId, canEdit }: BoardsSectionProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Quadros do projeto</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-foreground">Quadros do projeto</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Acesse os quadros para acompanhar as tarefas.</p>
+        </div>
         {canEdit && (
-          <Button className="h-10 px-4" onClick={() => setShowCreate(true)}>
-            <Plus /> Novo Quadro
+          <Button className="h-10 px-4 font-semibold" onClick={() => setShowCreate(true)}>
+            <Plus /> Novo quadro
           </Button>
         )}
       </div>
@@ -90,18 +93,18 @@ export function BoardsSection({ projectId, canEdit }: BoardsSectionProps) {
       {error && <Alert>{error}</Alert>}
 
       {loading && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Carregando quadros">
-          <Skeleton className="h-[74px]" />
-          <Skeleton className="h-[74px]" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Carregando quadros">
+          <Skeleton className="h-34" />
+          <Skeleton className="h-34" />
         </div>
       )}
 
       {!loading && boards.length === 0 && !error && !canEdit && (
-        <p className="text-muted-foreground">Nenhum quadro ainda.</p>
+        <p className="text-sm text-muted-foreground">Nenhum quadro ainda.</p>
       )}
 
       {!loading && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {boards.map((board) => (
             <BoardCard
               key={board.id}
@@ -112,7 +115,7 @@ export function BoardsSection({ projectId, canEdit }: BoardsSectionProps) {
               onDelete={() => handleDelete(board)}
             />
           ))}
-          {canEdit && <NewItemCard label="Novo Quadro" onClick={() => setShowCreate(true)} className="min-h-[74px]" />}
+          {canEdit && <NewItemCard label="Novo quadro" onClick={() => setShowCreate(true)} className="min-h-34" />}
         </div>
       )}
 

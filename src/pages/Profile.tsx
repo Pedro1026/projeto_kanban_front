@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useBreadcrumb } from "@/components/layout/breadcrumb";
 import { Alert } from "@/components/ui/Alert";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { usersService } from "@/services/usersService";
 import { getErrorMessage, isAppError } from "@/types/appError";
 
 export function Profile() {
+  useBreadcrumb([{ label: "Meu perfil" }]);
   const { user, updateUser } = useAuth();
 
   const [username, setUsername] = useState(user?.username ?? "");
@@ -101,62 +103,84 @@ export function Profile() {
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Meu Perfil</h1>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Meu perfil</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Gerencie suas informações pessoais e a segurança da conta.
+        </p>
+      </div>
 
-      <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 md:flex-row">
-        <div className="flex flex-col items-center gap-2 md:w-40">
-          <Avatar name={user?.username ?? ""} size="lg" />
-          {/* A API não tem foto de perfil, por isso o botão fica desabilitado. */}
-          <Button
-            variant="outline"
-            className="h-8 px-3"
-            disabled
-            title="A API não tem foto de perfil"
-          >
-            Alterar foto
-          </Button>
+      <div className="rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(5,31,32,0.03)]">
+        <div className="mb-6 border-b border-border pb-4">
+          <h2 className="text-base font-bold text-foreground">Informações pessoais</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Atualize sua foto e os dados da sua conta.</p>
         </div>
 
-        <form
-          onSubmit={handleSaveData}
-          noValidate
-          className="flex flex-1 flex-col gap-4"
-        >
-          {dataMessage && <Alert variant="info">{dataMessage}</Alert>}
-          {dataError && <Alert>{dataError}</Alert>}
-          <Input
-            label="Nome de usuário"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            error={dataErrors.username}
-          />
-          <Input
-            label="E-mail"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={dataErrors.email}
-          />
-          <div>
-            <Button type="submit" className="h-10 px-4" disabled={savingData}>
-              {savingData ? "Salvando..." : "Salvar alterações"}
+        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+          <div className="flex flex-col items-center gap-3 md:w-32 md:shrink-0">
+            <Avatar name={user?.username ?? ""} size="lg" shape="rounded" />
+            {/* A API não tem foto de perfil, por isso o botão fica desabilitado. */}
+            <Button
+              variant="outline"
+              className="h-9 w-full px-3 text-xs font-medium"
+              disabled
+              title="A API não tem foto de perfil"
+            >
+              Alterar foto
             </Button>
           </div>
-        </form>
+
+          <form
+            onSubmit={handleSaveData}
+            noValidate
+            className="flex flex-1 flex-col gap-4"
+          >
+            {dataMessage && <Alert variant="info">{dataMessage}</Alert>}
+            {dataError && <Alert>{dataError}</Alert>}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="Nome de usuário"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                error={dataErrors.username}
+              />
+              <Input
+                label="E-mail"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={dataErrors.email}
+              />
+            </div>
+
+            <div className="pt-1">
+              <Button type="submit" className="h-10 px-5 font-semibold" disabled={savingData}>
+                {savingData ? "Salvando..." : "Salvar alterações"}
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <form
         onSubmit={handleChangePassword}
         noValidate
-        className="flex flex-col gap-4 rounded-xl border bg-card p-6"
+        className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(5,31,32,0.03)]"
       >
-        <h2 className="text-lg font-semibold">Alterar senha</h2>
+        <div className="border-b border-border pb-4">
+          <h2 className="text-base font-bold text-foreground">Alterar senha</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Confirme sua senha atual para escolher uma nova.</p>
+        </div>
+
         {passwordMessage && <Alert variant="info">{passwordMessage}</Alert>}
         {passwordError && <Alert>{passwordError}</Alert>}
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Input
             label="Senha atual"
             type="password"
+            placeholder="••••••••"
             value={oldPassword}
             onChange={(e) => setOldPassword(e.target.value)}
             error={passwordErrors.old}
@@ -164,6 +188,7 @@ export function Profile() {
           <Input
             label="Nova senha"
             type="password"
+            placeholder="••••••••"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             error={passwordErrors.new}
@@ -171,13 +196,14 @@ export function Profile() {
           <Input
             label="Confirmar nova senha"
             type="password"
+            placeholder="••••••••"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             error={passwordErrors.confirm}
           />
         </div>
-        <div className="flex justify-end">
-          <Button type="submit" className="h-10 px-4" disabled={savingPassword}>
+        <div className="flex justify-end pt-1">
+          <Button type="submit" className="h-10 px-5 font-semibold" disabled={savingPassword}>
             {savingPassword ? "Atualizando..." : "Atualizar senha"}
           </Button>
         </div>

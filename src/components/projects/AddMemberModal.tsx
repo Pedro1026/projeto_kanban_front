@@ -63,11 +63,11 @@ export function AddMemberModal({ onSave, onClose }: AddMemberModalProps) {
             </Select>
           )}
         </Field>
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" className="h-9 px-4" onClick={onClose}>
+        <div className="mt-1 flex justify-end gap-2.5 border-t border-border pt-4">
+          <Button type="button" variant="outline" className="h-10 px-4" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" className="h-9 px-4" disabled={saving}>
+          <Button type="submit" className="h-10 px-5 font-semibold" disabled={saving}>
             {saving ? "Adicionando..." : "Adicionar"}
           </Button>
         </div>

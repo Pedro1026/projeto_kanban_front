@@ -42,11 +42,11 @@ export function NameFormModal({ title, label, initialName = "", validate, onSave
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {error && <Alert>{error}</Alert>}
         <Input label={label} value={name} onChange={(e) => setName(e.target.value)} error={nameError} autoFocus />
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" className="h-9 px-4" onClick={onClose}>
+        <div className="mt-1 flex justify-end gap-2.5 border-t border-border pt-4">
+          <Button type="button" variant="outline" className="h-10 px-4" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" className="h-9 px-4" disabled={saving}>
+          <Button type="submit" className="h-10 px-5 font-semibold" disabled={saving}>
             {saving ? "Salvando..." : "Salvar"}
           </Button>
         </div>

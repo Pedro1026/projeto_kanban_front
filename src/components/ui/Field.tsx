@@ -11,8 +11,8 @@ type FieldProps = {
 export function Field({ label, error, children }: FieldProps) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-semibold text-foreground">
         {label}
       </label>
       {children(id)}

@@ -6,4 +6,4 @@ export type Tone = "red" | "amber" | "green" | "blue" | "violet" | "slate";
 
 export const PRIORITY_TONE: Record<Priority, Tone> = { HIGH: "red", MEDIUM: "amber", LOW: "green" };
 
-export const ROLE_TONE: Record<ProjectRole, Tone> = { OWNER: "violet", ADMIN: "blue", MEMBER: "slate", VIEWER: "slate" };
+export const ROLE_TONE: Record<ProjectRole, Tone> = { OWNER: "green", ADMIN: "green", MEMBER: "slate", VIEWER: "slate" };

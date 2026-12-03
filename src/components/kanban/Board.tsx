@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Archive, Plus } from "lucide-react";
+import { Archive, ArrowLeft, Plus } from "lucide-react";
+import { Link } from "react-router";
+import { ActionsMenu } from "@/components/ui/ActionsMenu";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { NameFormModal } from "@/components/ui/NameFormModal";
@@ -17,10 +19,13 @@ import { TaskModal } from "./TaskModal";
 
 type BoardProps = {
   boardId: string;
+  boardName: string;
+  projectId: string;
+  projectName: string;
   canEdit: boolean; // colunas: OWNER e ADMIN
   canEditTasks: boolean; // cards: todos menos VIEWER
   members: ProjectMember[];
-  header?: ReactNode; // título + seletor de quadro, na mesma linha do "Nova Coluna" (como no protótipo)
+  boardSelector?: ReactNode;
 };
 
 // Qual modal de card está aberto: criar numa coluna ou abrir um card existente.
@@ -29,7 +34,16 @@ type TaskModalState = { mode: "create"; column: TaskGroup } | { mode: "edit"; ta
 const usesMock = dataSource.taskGroups === "mock" || dataSource.tasks === "mock";
 
 // Quadro Kanban: colunas com seus cards, ações das colunas e dos cards.
-export function Board({ boardId, canEdit, canEditTasks, members, header }: BoardProps) {
+export function Board({
+  boardId,
+  boardName,
+  projectId,
+  projectName,
+  canEdit,
+  canEditTasks,
+  members,
+  boardSelector,
+}: BoardProps) {
   const board = useBoard(boardId);
   const { columns, loading, error, success } = board;
   const [showCreate, setShowCreate] = useState(false);
@@ -77,24 +91,51 @@ export function Board({ boardId, canEdit, canEditTasks, members, header }: Board
   const modalColumn =
     taskModal?.mode === "create" ? taskModal.column : columns.find((c) => c.id === taskModal?.task.taskGroupId);
 
+  const totalTasks = columns.reduce((acc, col) => acc + col.tasks.length, 0);
+  const taskCountLabel =
+    totalTasks === 1 ? "1 tarefa neste quadro" : `${totalTasks} tarefas neste quadro`;
+
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {header}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Quem pode arquivar card (todos menos VIEWER) também pode restaurar. */}
-          {canEditTasks && columns.length > 0 && (
-            <Button variant="outline" className="h-10 px-4" onClick={() => setShowArchived(true)}>
-              <Archive /> Arquivados
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3.5">
+          <Link
+            to={`/projetos/${projectId}?aba=quadros`}
+            aria-label="Voltar para o projeto"
+            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+          >
+            <ArrowLeft className="size-4.5" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{projectName}</h1>
+            {!loading && <p className="mt-0.5 text-sm text-muted-foreground">{taskCountLabel}</p>}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canEdit && (
+            <Button className="h-10 px-4 font-semibold" onClick={() => setShowCreate(true)}>
+              <Plus /> Nova coluna
             </Button>
           )}
-          {canEdit && (
-            <Button className="h-10 px-4" onClick={() => setShowCreate(true)}>
-              <Plus /> Nova Coluna
-            </Button>
+          {/* Quem pode arquivar card (todos menos VIEWER) também pode restaurar pelo menu do quadro. */}
+          {canEditTasks && columns.length > 0 && (
+            <ActionsMenu
+              boxed
+              label={`Ações do quadro ${boardName}`}
+              actions={[
+                {
+                  label: "Cards arquivados",
+                  icon: <Archive />,
+                  onSelect: () => setShowArchived(true),
+                },
+              ]}
+            />
           )}
         </div>
       </div>
+
+      {boardSelector}
 
       {usesMock && <p className="text-xs text-muted-foreground">Quadro com dados simulados.</p>}
       {success && <Alert variant="info">{success}</Alert>}
@@ -102,25 +143,26 @@ export function Board({ boardId, canEdit, canEditTasks, members, header }: Board
 
       {loading && (
         <div className="flex gap-4 overflow-hidden" aria-label="Carregando quadro">
-          <Skeleton className="h-72 w-72 shrink-0" />
-          <Skeleton className="h-56 w-72 shrink-0" />
-          <Skeleton className="h-40 w-72 shrink-0" />
+          <Skeleton className="h-80 w-80 shrink-0" />
+          <Skeleton className="h-64 w-80 shrink-0" />
+          <Skeleton className="h-52 w-80 shrink-0" />
         </div>
       )}
 
       {!loading && columns.length === 0 && !error && (
-        <p className="text-muted-foreground">
-          Este quadro ainda não tem colunas.{canEdit && " Clique em “Nova Coluna” para criar a primeira."}
+        <p className="text-sm text-muted-foreground">
+          Este quadro ainda não tem colunas.{canEdit && " Clique em “Nova coluna” para criar a primeira."}
         </p>
       )}
 
       {/* Só esta área rola na horizontal; a página continua do tamanho da tela. */}
       {columns.length > 0 && (
-        <div className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-4 sm:snap-none">
+        <div className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-4 sm:snap-none">
           {columns.map((column, index) => (
             <Column
               key={column.id}
               column={column}
+              columnIndex={index}
               canEdit={canEdit}
               canEditTasks={canEditTasks}
               members={members}
@@ -167,6 +209,7 @@ export function Board({ boardId, canEdit, canEditTasks, members, header }: Board
       {taskModal && modalColumn && (
         <TaskModal
           task={taskModal.mode === "edit" ? taskModal.task : null}
+          boardName={boardName}
           columnName={modalColumn.name}
           columns={columns}
           members={members}

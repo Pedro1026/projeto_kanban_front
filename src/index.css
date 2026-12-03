@@ -5,16 +5,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta verde da tela de login (vinda de test_login/styles.css).
-   Gera classes como bg-brand-50, text-brand-600, ring-brand-700... */
+/* Paleta Forest Kanban (login e telas internas).
+   Gera classes como bg-brand-50, text-brand-600, ring-brand-700, bg-surface-input... */
 @theme {
-    --color-brand-50: #DAF1DE;  /* fundo da página */
-    --color-brand-300: #8EB69B; /* texto suave / abas inativas */
-    --color-brand-600: #235347; /* labels e ícones (--color-muted) */
-    --color-brand-700: #163832; /* destaque, foco, barra ativa (--color-primary) */
-    --color-brand-800: #0B2B26; /* links e aba ativa (--color-dark) */
-    --color-brand-950: #051F20; /* botão e texto dos inputs (--color-text) */
-    --color-field: #eef0f7;     /* fundo dos inputs */
+    --color-brand-50: #DAF1DE;      /* menta clara (ativo sidebar, badges, ícones) */
+    --color-brand-100: #EDF5EF;     /* superfície verde muito suave */
+    --color-brand-300: #8EB69B;     /* texto suave / abas inativas */
+    --color-brand-600: #235347;     /* labels e ícones */
+    --color-brand-700: #163832;     /* destaque, foco, barra ativa, banner */
+    --color-brand-800: #0B2B26;     /* links e aba ativa */
+    --color-brand-950: #051F20;     /* sidebar, botões primários e texto principal */
+    --color-field: #eef0f7;         /* fundo dos inputs do login */
+    --color-surface-input: #F3F7F5; /* fundo dos inputs das telas internas */
 }
 
 @theme inline {
@@ -61,38 +63,38 @@
 }
 
 :root {
-    --background: oklch(0.984 0.003 247.9); /* conteúdo claro, levemente acinzentado */
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.546 0.215 262.9); /* azul dos botões (≈ #2563eb) */
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.623 0.188 259.8);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.279 0.037 260); /* azul-marinho do protótipo (≈ #1e293b) */
-    --sidebar-foreground: oklch(0.929 0.013 255.5);
-    --sidebar-primary: oklch(0.546 0.215 262.9);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.372 0.044 257.3);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.372 0.044 257.3);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: #F4F8F5;
+    --foreground: #051F20;
+    --card: #FFFFFF;
+    --card-foreground: #051F20;
+    --popover: #FFFFFF;
+    --popover-foreground: #051F20;
+    --primary: #051F20;
+    --primary-foreground: #FFFFFF;
+    --secondary: #EDF5EF;
+    --secondary-foreground: #163832;
+    --muted: #EDF5EF;
+    --muted-foreground: #51695F;
+    --accent: #EDF5EF;
+    --accent-foreground: #051F20;
+    --destructive: #B74B45;
+    --border: #D8E5DC;
+    --input: #D8E5DC;
+    --ring: #235347;
+    --chart-1: #163832;
+    --chart-2: #235347;
+    --chart-3: #51695F;
+    --chart-4: #8EB69B;
+    --chart-5: #DAF1DE;
+    --radius: 0.75rem;
+    --sidebar: #051F20;
+    --sidebar-foreground: #C8D6CE;
+    --sidebar-primary: #DAF1DE;
+    --sidebar-primary-foreground: #051F20;
+    --sidebar-accent: #163832;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #163832;
+    --sidebar-ring: #8EB69B;
 }
 
 .dark {
