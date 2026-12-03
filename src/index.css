@@ -5,6 +5,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Paleta verde da tela de login (vinda de test_login/styles.css).
+   Gera classes como bg-brand-50, text-brand-600, ring-brand-700... */
+@theme {
+    --color-brand-50: #DAF1DE;  /* fundo da página */
+    --color-brand-300: #8EB69B; /* texto suave / abas inativas */
+    --color-brand-600: #235347; /* labels e ícones (--color-muted) */
+    --color-brand-700: #163832; /* destaque, foco, barra ativa (--color-primary) */
+    --color-brand-800: #0B2B26; /* links e aba ativa (--color-dark) */
+    --color-brand-950: #051F20; /* botão e texto dos inputs (--color-text) */
+    --color-field: #eef0f7;     /* fundo dos inputs */
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Inter Variable', sans-serif;
